@@ -156,7 +156,10 @@ function showResults () {
     query.envies = answers.envies.join(',')
   }
 
-  navigateTo({ path: '/resultats', query })
+    localStorage.setItem('questionnaireDone','oui'),
+    localStorage.setItem('questionnaireAnswers', JSON.stringify(query)),  
+    
+    navigateTo({ path: '/resultats', query })
 }
 
 // --- Pré-remplissage depuis l'URL ---

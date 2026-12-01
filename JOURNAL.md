@@ -2,6 +2,52 @@
 
 > Ce qui a été codé, et pourquoi. Voir aussi [le concept](CONCEPT.md) · [le design](DESIGN.md).
 
+## 01.12.2026 — Page résultats (« Organiser mon séjour »)
+
+Codée à partir de l'écran *Parcours — 09b* (résultats en vue liste) de Figma.
+
+### Comment ça marche
+
+- **Arrivée sur la page** : à la fin du questionnaire, les réponses sont enregistrées dans le navigateur (`localStorage`), puis on arrive sur `/resultats`.
+- **Onglet « Organiser mon séjour »** : il n'apparaît dans le menu qu'une fois le questionnaire terminé, et ramène à cette page. Il est rouge quand on est sur la page.
+- **« Modifier mes choix »** rouvre le questionnaire sur l'accueil.
+- **Section « Où dormir »** : elle n'est ajoutée à la page que si on a répondu « Oui » à l'hébergement.
+- **En-tête en noir** : `SiteHeader` a une nouvelle option `inverse` (blanc sur photo par défaut, noir sur fond clair).
+
+### Fichiers
+
+| Fichier | Rôle |
+|---|---|
+| `app/pages/resultats.vue` | La page. Tout y est écrit pour l'instant, en deux blocs qui portent le nom des composants Figma (`.activity-row` = `ActivityListRow`, `.hotel-row` = `HotelRow`) pour pouvoir les sortir en composants plus tard. |
+| `app/data/resultats.js` | Les 7 activités et les 3 hôtels de la maquette (données fictives). |
+| `app/components/SiteHeader.vue` | Onglet affiché après le questionnaire, option `inverse`, onglet de la page en cours en rouge. |
+| `app/components/QuestionnaireModal.vue` | Enregistre les réponses dans `localStorage` à la fin du questionnaire. |
+
+### 🌱 Choix d'écoconception
+
+- **Aucune image au chargement de la page.** Les vignettes sont cachées et en `loading="lazy"` : le navigateur ne les télécharge que si on survole une ligne. Sur téléphone (pas de survol), elles ne sont jamais téléchargées.
+- **Vignettes très légères** : 120 × 80 px en WebP, entre **1,3 et 1,9 Ko** chacune.
+- **Le survol est fait en CSS**, sans JavaScript.
+- **Liste typographique** plutôt qu'une grille de photos : la page HTML pèse **19 Ko** (avant compression).
+- **Hôtels** : liste de texte, sans photo ni widget de réservation, avec un lien vers le site de l'hôtel. Si on n'a pas demandé d'hébergement, ils ne sont pas dans la page du tout.
+- **`localStorage` plutôt qu'un cookie** : les réponses restent dans le navigateur et ne sont pas envoyées au serveur à chaque requête.
+
+### ♿ Accessibilité
+
+- Un seul `<h1>`, puis les titres dans l'ordre (`<h2>` par section, `<h3>` par activité ou hôtel).
+- Le lien de chaque activité est son **titre** (toute la ligne est cliquable). Le mot « Voir » est décoratif et caché aux lecteurs d'écran, pour éviter sept liens qui s'appellent tous « Voir ».
+- Les liens « Site de l'hôtel » contiennent le nom de l'hôtel, lu par les lecteurs d'écran.
+- La vignette apparaît aussi quand on arrive sur la ligne au clavier.
+
+### ⚠️ Écarts avec la maquette et points ouverts
+
+- **Données en dur** : le titre « 12 activités pour votre week-end » et la liste ne dépendent pas encore des réponses.
+- **« Carte » et « Programme »** sont affichés mais ne sont pas des liens : ces vues n'existent pas.
+- **Liens des hôtels** : `#` en attendant les vraies adresses.
+- **En-tête** : la maquette le montre sur une seule ligne, avec « Organiser mon séjour » à côté de la langue. On a gardé la mise en page actuelle de `SiteHeader`.
+- Les pages `/activites/…` n'existent pas encore.
+- Vérifié à 1280 px et à 390 px. L'état au survol reste à contrôler dans le navigateur.
+
 ## 01.12.2026 — Questionnaire : affichage sur tablette
 
 Branche `questionnaire-tablette`.
