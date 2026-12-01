@@ -4,13 +4,14 @@
 -->
 <script setup>
 defineProps({
-  showCta: { type: Boolean, default: true }
+  showCta: { type: Boolean, default: true }, //font obscure
+  inverse: { type: Boolean, default: true }
 })
 
 const links = [
   { to: '/activites', label: 'Activités', active: true },
   { to: '/regions', label: 'Régions' },
-  { to: '/recherche', label: 'Recherche' }
+  { to: '/recherche', label: 'Recherche' },
 ]
 
 const languages = [
@@ -19,11 +20,20 @@ const languages = [
   { code: 'it', label: 'IT', name: 'Italiano' },
   { code: 'en', label: 'EN', name: 'English' }
 ]
+
+const questionnaireDone = ref(false) 
+//onglet du questionnaire caché par défault, pour éviter de le montrer à l'utilisateur avant qu'il ait répondu aux questions.
+onMounted(() => {
+  const storedValue = localStorage.getItem('questionnaireDone')
+  if (storedValue === 'oui') {
+    questionnaireDone.value = true
+  } 
+})
 </script>
 
 <template>
-  <header class="header t-label-button">
-    <BrandMark inverse class="header__brand" />
+  <header class="header t-label-button" :class="{ 'header--inverse': inverse }">
+    <BrandMark :inverse="inverse"class="header__brand" />
 
     <template v-for="variant in ['desktop', 'mobile']" :key="variant">
       <component
@@ -33,13 +43,14 @@ const languages = [
         <summary v-if="variant === 'mobile'">Menu</summary>
         <div class="header__panel">
           <nav class="header__nav" :aria-label="variant === 'mobile' ? 'Navigation principale (mobile)' : 'Navigation principale'">
-            <NuxtLink
+            <NuxtLink 
               v-for="link in links"
               :key="link.to"
               :to="link.to"
               :class="{ 'is-dim': !link.active }"
               :aria-current="link.active ? 'page' : undefined"
             >{{ link.label }}</NuxtLink>
+            <NuxtLink v-if="questionnaireDone" to="/resultats" class="header__cta">Organiser mon séjour</NuxtLink>
           </nav>
 
           <div class="header__right">
@@ -69,7 +80,11 @@ const languages = [
   align-items: flex-start;
   gap: var(--spacing-xl);
   padding: var(--spacing-xl) var(--page-gutter);
-  color: var(--color-text-inverse);
+  color: var(--color-text-primary);
+}
+
+.header--inverse {
+  color: var(--color-text-inverse); /*blanc quand inverse vrais*/
 }
 
 .header a {
@@ -111,6 +126,12 @@ const languages = [
   opacity: 0.65;
 }
 
+/* Onglet de la page où l'on se trouve : en rouge.
+   Nuxt ajoute cette classe tout seul sur le lien de la page en cours. */
+.header__nav .router-link-exact-active {
+  color: var(--color-red-swiss);
+  opacity: 1;
+}
 .header a:hover {
   opacity: 1;
 }
@@ -153,6 +174,7 @@ const languages = [
     min-width: 220px;
     padding: var(--spacing-lg);
     background: var(--color-bg-inverse);
+    color: var(--color-text-inverse);
   }
 
   .header__menu .header__nav {

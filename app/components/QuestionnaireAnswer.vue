@@ -75,6 +75,19 @@ const emit = defineEmits(['change'])
   outline-offset: 4px;
 }
 
+/* Tablette : taille intermédiaire, pour que les réponses longues (« Gastronomie, »)
+   tiennent sur une ligne à côté de la colonne d'infos. */
+@media (min-width: 801px) and (max-width: 1080px) {
+  .answer__label {
+    font-size: 44px;
+  }
+
+  .answer__meta {
+    flex-basis: 140px;
+    padding-top: 6px;
+  }
+}
+
 @media (max-width: 800px) {
   .answer__label {
     font-size: 40px;

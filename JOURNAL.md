@@ -2,6 +2,84 @@
 
 > Ce qui a été codé, et pourquoi. Voir aussi [le concept](CONCEPT.md) · [le design](DESIGN.md).
 
+## 01.12.2026 — Page résultats (« Organiser mon séjour »)
+
+Codée à partir de l'écran *Parcours — 09b* (résultats en vue liste) de Figma.
+
+### Comment ça marche
+
+- **Arrivée sur la page** : à la fin du questionnaire, les réponses sont enregistrées dans le navigateur (`localStorage`), puis on arrive sur `/resultats`.
+- **Onglet « Organiser mon séjour »** : il n'apparaît dans le menu qu'une fois le questionnaire terminé, et ramène à cette page. Il est rouge quand on est sur la page.
+- **« Modifier mes choix »** rouvre le questionnaire sur l'accueil.
+- **Section « Où dormir »** : elle n'est ajoutée à la page que si on a répondu « Oui » à l'hébergement.
+- **En-tête en noir** : `SiteHeader` a une nouvelle option `inverse` (blanc sur photo par défaut, noir sur fond clair).
+
+### Fichiers
+
+| Fichier | Rôle |
+|---|---|
+| `app/pages/resultats.vue` | La page. Tout y est écrit pour l'instant, en deux blocs qui portent le nom des composants Figma (`.activity-row` = `ActivityListRow`, `.hotel-row` = `HotelRow`) pour pouvoir les sortir en composants plus tard. |
+| `app/data/resultats.js` | Les 7 activités et les 3 hôtels de la maquette (données fictives). |
+| `app/components/SiteHeader.vue` | Onglet affiché après le questionnaire, option `inverse`, onglet de la page en cours en rouge. |
+| `app/components/QuestionnaireModal.vue` | Enregistre les réponses dans `localStorage` à la fin du questionnaire. |
+
+### 🌱 Choix d'écoconception
+
+- **Aucune image au chargement de la page.** Les vignettes sont cachées et en `loading="lazy"` : le navigateur ne les télécharge que si on survole une ligne. Sur téléphone (pas de survol), elles ne sont jamais téléchargées.
+- **Vignettes très légères** : 120 × 80 px en WebP, entre **1,3 et 1,9 Ko** chacune.
+- **Le survol est fait en CSS**, sans JavaScript.
+- **Liste typographique** plutôt qu'une grille de photos : la page HTML pèse **19 Ko** (avant compression).
+- **Hôtels** : liste de texte, sans photo ni widget de réservation, avec un lien vers le site de l'hôtel. Si on n'a pas demandé d'hébergement, ils ne sont pas dans la page du tout.
+- **`localStorage` plutôt qu'un cookie** : les réponses restent dans le navigateur et ne sont pas envoyées au serveur à chaque requête.
+
+### ♿ Accessibilité
+
+- Un seul `<h1>`, puis les titres dans l'ordre (`<h2>` par section, `<h3>` par activité ou hôtel).
+- Le lien de chaque activité est son **titre** (toute la ligne est cliquable). Le mot « Voir » est décoratif et caché aux lecteurs d'écran, pour éviter sept liens qui s'appellent tous « Voir ».
+- Les liens « Site de l'hôtel » contiennent le nom de l'hôtel, lu par les lecteurs d'écran.
+- La vignette apparaît aussi quand on arrive sur la ligne au clavier.
+
+### ⚠️ Écarts avec la maquette et points ouverts
+
+- **Données en dur** : le titre « 12 activités pour votre week-end » et la liste ne dépendent pas encore des réponses.
+- **« Carte » et « Programme »** sont affichés mais ne sont pas des liens : ces vues n'existent pas.
+- **Liens des hôtels** : `#` en attendant les vraies adresses.
+- **En-tête** : la maquette le montre sur une seule ligne, avec « Organiser mon séjour » à côté de la langue. On a gardé la mise en page actuelle de `SiteHeader`.
+- Les pages `/activites/…` n'existent pas encore.
+- Vérifié à 1280 px et à 390 px. L'état au survol reste à contrôler dans le navigateur.
+
+## 01.12.2026 — Questionnaire : affichage sur tablette
+
+Branche `questionnaire-tablette`.
+
+### Le problème
+
+Entre 801 et 1080 px de large (tablette), le pop-up rétrécit avec l'écran, mais l'affiche gardait ses 380 px. Sur une tablette de 820 px, il ne restait qu'environ **310 px** pour la question et les réponses, soit moins que sur un téléphone. Les questions passaient sur deux ou trois lignes et les grandes réponses (56 px) n'avaient plus la place à côté de la colonne d'infos.
+
+### Ce qui a été fait
+
+Une règle CSS pour les écrans de 801 à 1080 px, dans deux fichiers :
+
+| Fichier | Changement |
+|---|---|
+| `app/components/QuestionnaireModal.vue` | Affiche réduite de 380 à 260 px, marges du panneau de 48 à 32 px. Sur une tablette de 820 px, le texte passe d'environ 310 à **environ 460 px** de large. Le titre de la question utilise `text-wrap: balance` : s'il passe sur deux lignes, elles ont une longueur proche. |
+| `app/components/QuestionnaireAnswer.vue` | Grandes réponses à 44 px (entre les 56 px de l'ordinateur et les 40 px du mobile), colonne d'infos de 170 à 140 px. |
+
+### 🌱 Écoconception
+
+- **Uniquement du CSS** : aucun JavaScript, aucune requête et aucune image en plus.
+- L'affiche reste le même fichier WebP de 34 Ko, simplement affiché plus petit.
+
+### ♿ Accessibilité
+
+- Aucun changement dans le HTML : l'ordre des titres, le focus et le clavier fonctionnent comme avant.
+- Les textes restent grands (44 px pour les réponses, 32 px pour la question).
+
+### ⚠️ Points ouverts
+
+- La maquette Figma n'a pas d'écran tablette : les tailles (260 px, 44 px) sont un choix de notre part, à valider en groupe.
+- Rendu à vérifier dans le navigateur à 820 px et à 1024 px.
+
 ## 26.11.2026 — Questionnaire (pop-up en 7 étapes)
 
 Branche `questionnaire`. Codé à partir de la rangée *Parcours — 02 à 08* de la page *Écrans* (Figma). Un commit par étape.
