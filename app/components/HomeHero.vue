@@ -186,7 +186,7 @@ defineProps({
   gap: var(--spacing-2xs);
   width: 420px;
   max-width: 100%;
-  padding-bottom: 10px;
+  padding-bottom: 5px;
   border-bottom: 1.5px solid var(--color-text-inverse);
 }
 
@@ -199,7 +199,7 @@ defineProps({
   font-family: var(--font-heading);
   font-weight: 400;
   font-size: 32px;
-  line-height: 1.1;
+  line-height: 1.4;
   letter-spacing: -0.03em;
 }
 

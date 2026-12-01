@@ -2,6 +2,38 @@
 
 > Ce qui a été codé, et pourquoi. Voir aussi [le concept](CONCEPT.md) · [le design](DESIGN.md).
 
+## 01.12.2026 — Questionnaire : affichage sur tablette
+
+Branche `questionnaire-tablette`.
+
+### Le problème
+
+Entre 801 et 1080 px de large (tablette), le pop-up rétrécit avec l'écran, mais l'affiche gardait ses 380 px. Sur une tablette de 820 px, il ne restait qu'environ **310 px** pour la question et les réponses, soit moins que sur un téléphone. Les questions passaient sur deux ou trois lignes et les grandes réponses (56 px) n'avaient plus la place à côté de la colonne d'infos.
+
+### Ce qui a été fait
+
+Une règle CSS pour les écrans de 801 à 1080 px, dans deux fichiers :
+
+| Fichier | Changement |
+|---|---|
+| `app/components/QuestionnaireModal.vue` | Affiche réduite de 380 à 260 px, marges du panneau de 48 à 32 px. Sur une tablette de 820 px, le texte passe d'environ 310 à **environ 460 px** de large. Le titre de la question utilise `text-wrap: balance` : s'il passe sur deux lignes, elles ont une longueur proche. |
+| `app/components/QuestionnaireAnswer.vue` | Grandes réponses à 44 px (entre les 56 px de l'ordinateur et les 40 px du mobile), colonne d'infos de 170 à 140 px. |
+
+### 🌱 Écoconception
+
+- **Uniquement du CSS** : aucun JavaScript, aucune requête et aucune image en plus.
+- L'affiche reste le même fichier WebP de 34 Ko, simplement affiché plus petit.
+
+### ♿ Accessibilité
+
+- Aucun changement dans le HTML : l'ordre des titres, le focus et le clavier fonctionnent comme avant.
+- Les textes restent grands (44 px pour les réponses, 32 px pour la question).
+
+### ⚠️ Points ouverts
+
+- La maquette Figma n'a pas d'écran tablette : les tailles (260 px, 44 px) sont un choix de notre part, à valider en groupe.
+- Rendu à vérifier dans le navigateur à 820 px et à 1024 px.
+
 ## 26.11.2026 — Questionnaire (pop-up en 7 étapes)
 
 Branche `questionnaire`. Codé à partir de la rangée *Parcours — 02 à 08* de la page *Écrans* (Figma). Un commit par étape.

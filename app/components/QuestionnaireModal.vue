@@ -374,6 +374,12 @@ function closeQuestionnaire () {
   color: var(--color-text-meta);
 }
 
+/* Si la question passe sur deux lignes, le navigateur équilibre leur longueur
+   (évite un mot tout seul sur la deuxième ligne). */
+.questionnaire__title {
+  text-wrap: balance;
+}
+
 /* Le titre reçoit le focus par le code (pas au clavier) : pas besoin de contour. */
 .questionnaire__title:focus {
   outline: none;
@@ -426,6 +432,19 @@ function closeQuestionnaire () {
 .button:disabled {
   opacity: 0.35;
   cursor: not-allowed;
+}
+
+/* Tablette : le pop-up est plus étroit, mais l'affiche gardait ses 380 px.
+   Il ne restait qu'environ 310 px pour les questions et les réponses (moins que sur mobile).
+   On réduit l'affiche et les marges pour rendre cette place au texte. */
+@media (min-width: 801px) and (max-width: 1080px) {
+  .questionnaire__poster {
+    flex-basis: 260px;
+  }
+
+  .questionnaire__panel {
+    padding: var(--spacing-xl);
+  }
 }
 
 /* Mobile : plein écran, sans l'affiche (une image en moins à charger). */
