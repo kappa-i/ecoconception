@@ -43,6 +43,7 @@
 :root {
   /* Couleurs */
   --color-red-swiss: #d62b1f;
+  --color-red-swiss-soft: #b8564f; /* survol des réponses du questionnaire : rouge moins saturé, 4,7:1 */
   --color-text-primary: #1c1f23;
   --color-text-meta: #646a73;
   --color-text-muted: #858b94; /* réponses non choisies, survol de la carte (3,4:1, grands textes) */
@@ -59,7 +60,14 @@
   /* Couleurs contextuelles : redéfinies par .section--inverse */
   --ctx-meta: var(--color-text-meta);
   --ctx-rule: var(--color-border-rule);
-  --ctx-link-hover: var(--color-red-swiss);
+
+  /* Boutons : forme de pilule, contour épais (tous les boutons du site) */
+  --button-radius: 999px; /* très grand : les bords sont toujours en demi-cercle */
+  --button-border: 2px;
+  /* Marge intérieure : haut, côtés, bas. 2 px de plus en haut qu'en bas, car Frutiger
+     laisse plus de place au-dessus des lettres qu'en dessous : sans ça, le texte
+     paraît trop haut dans la pilule. */
+  --button-padding: 12px 20px 8px;
 
   /* Espacements */
   --spacing-2xs: 4px;
@@ -121,6 +129,50 @@ a {
 :focus-visible {
   outline: 2px solid var(--color-red-swiss);
   outline-offset: 3px;
+}
+
+/*
+  Boutons : deux niveaux, définis une seule fois ici pour tout le site.
+  - .button--primary   : l'action importante de l'écran, bouton rempli (Commencer, Suivant).
+  - .button--secondary : les autres actions, contour sans fond (Retour, Toutes les activités…).
+  Le survol est le même pour les deux : fond rouge suisse, texte blanc.
+  À combiner avec la classe de texte .t-label-button.
+*/
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--button-padding);
+  border: var(--button-border) solid currentColor;
+  border-radius: var(--button-radius);
+  font-family: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+}
+
+.button--primary {
+  border-color: var(--color-bg-inverse);
+  background: var(--color-bg-inverse);
+  color: var(--color-text-inverse);
+}
+
+/* currentColor : contour et texte noirs sur fond clair, blancs sur fond sombre (Agenda). */
+.button--secondary {
+  background: none;
+  color: inherit;
+}
+
+.button:hover:not(:disabled) {
+  border-color: var(--color-red-swiss);
+  background: var(--color-red-swiss);
+  color: var(--color-text-inverse);
+}
+
+.button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
 }
 
 /* Styles de texte */
@@ -200,7 +252,6 @@ a {
 .section--inverse {
   --ctx-meta: var(--color-text-meta-inverse);
   --ctx-rule: var(--color-border-rule-inverse);
-  --ctx-link-hover: var(--color-text-meta-inverse);
   background: var(--color-bg-inverse);
   color: var(--color-text-inverse);
 }

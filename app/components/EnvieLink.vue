@@ -1,6 +1,7 @@
 <!--
   EnvieLink : un mot en très grand + le nombre d'activités. Aucune image.
   Ouvre le questionnaire avec l'envie déjà cochée (?envie=nature).
+  Le filet est sous le mot : il sépare le mot de son nombre d'activités.
   Survol / focus : mot en rouge, filet noir de 2 px (sans décaler la mise en page).
 -->
 <script setup>
@@ -22,30 +23,26 @@ defineProps({
 .envie {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding-top: var(--spacing-md);
-  border-top: 1px solid var(--color-border-rule);
+  gap: var(--spacing-md);
   text-decoration: none;
-  transition: border-color 0.15s;
 }
 
+/* padding-bottom : de la place pour les lettres qui descendent (le « p » de Sport). */
 .envie__word {
-  transition: color 0.15s;
+  padding-bottom: var(--spacing-md);
+  border-bottom: 1px solid var(--color-border-rule);
+  transition: color 0.15s, border-color 0.15s;
 }
 
 .envie__count {
   color: var(--color-text-meta);
 }
 
-.envie:hover,
-.envie:focus-visible {
-  border-top-color: var(--color-text-primary);
-  box-shadow: inset 0 1px 0 var(--color-text-primary);
-}
-
 .envie:hover .envie__word,
 .envie:focus-visible .envie__word {
   color: var(--color-red-swiss);
+  border-bottom-color: var(--color-text-primary);
+  box-shadow: inset 0 -1px 0 var(--color-text-primary);
 }
 
 .envie:focus-visible {

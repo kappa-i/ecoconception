@@ -74,7 +74,7 @@ defineProps({
               required
             >
           </div>
-          <button type="submit" class="start__submit t-label-button">Commencer</button>
+          <button type="submit" class="button button--primary start__submit t-label-button">Commencer</button>
         </div>
       </form>
 
@@ -216,20 +216,13 @@ defineProps({
   border-bottom-color: var(--color-red-swiss);
 }
 
+/* Bouton principal (main.css), mais en blanc : un bouton noir se verrait mal sur la photo. */
 .start__submit {
-  padding: var(--spacing-md) var(--spacing-lg);
-  border: 0;
-  border-radius: 0;
+  border-color: var(--color-bg-surface);
   background: var(--color-bg-surface);
   color: var(--color-text-primary);
-  font-family: inherit;
-  cursor: pointer;
 }
 
-.start__submit:hover {
-  background: var(--color-red-swiss);
-  color: var(--color-text-inverse);
-}
 
 @media (max-width: 800px) {
   .hero {

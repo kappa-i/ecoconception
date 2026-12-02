@@ -2,6 +2,116 @@
 
 > Ce qui a été codé, et pourquoi. Voir aussi [le concept](CONCEPT.md) · [le design](DESIGN.md).
 
+## 02.12.2026 — Modifications générales du site
+
+### Questionnaire : l'indication sous la carte ne ressemble plus à un bouton
+
+- **Avant** : « + ajouter un canton », en gris, sous les cantons choisis. Avec le « + » et le verbe à l'infinitif, ça ressemblait à un bouton, alors que ce n'était que du texte. On cliquait dessus et rien ne se passait.
+- **Après** : « Cliquez sur la carte pour en ajouter d'autres », en plus petit (style *Caption*). C'est une indication : elle dit ce qu'il faut faire, sans avoir l'air d'une action.
+- Fichier : `app/components/QuestionnaireStepDestination.vue`.
+- ♿ C'est plus clair pour tout le monde, surtout au clavier : on ne cherche plus à atteindre un « bouton » qui n'existe pas.
+- ⚠️ Écart avec la maquette Figma : le texte est à mettre à jour dans Figma.
+
+### Questionnaire : réponses sans virgule finale
+
+- Les virgules à la fin des réponses sont retirées (« Une journée, » → « Une journée », « Nature, » → « Nature »…). Avec l'espace plus grand entre les réponses, elles se lisent comme des choix séparés et plus comme une phrase.
+- Fichier : `app/data/questionnaire.js`.
+
+### Questionnaire : réponses plus espacées, rouges au survol
+
+Concerne toutes les étapes à réponses (3 à 7), qui utilisent les mêmes composants.
+
+- **Plus d'espace entre les réponses** : de 6 px à **24 px** (`--spacing-lg`). On voit mieux où finit une réponse et où commence la suivante.
+  - Sur mobile et sur les écrans d'ordinateur peu hauts (moins de 860 px, par exemple un portable), l'espace est de **16 px** (`--spacing-md`). Sinon, à l'étape « Envies » (6 réponses), les boutons Retour et Suivant sortaient de l'écran.
+- **Survol en rouge doux** : la réponse **et son info de droite** passent en rouge en même temps. Ce rouge est moins saturé (`--color-red-swiss-soft`, `#b8564f`) que le rouge suisse de la réponse choisie : on distingue « je pointe » de « j'ai choisi ». On voit tout de suite quelle info va avec quelle réponse.
+  - **Une réponse choisie reste rouge** (avec son info de droite), au lieu de passer en noir. Le rouge suit la réponse du survol jusqu'au clic : on voit le lien entre ce qu'on pointe et ce qu'on a choisi.
+  - Le rouge s'affiche aussi quand on arrive sur la réponse **au clavier** (focus).
+  - Seulement sur les écrans avec une souris (`@media (hover: hover)`) : sur mobile, un tap ne laisse pas une réponse rouge « bloquée ».
+- ♿ Contrastes sur blanc, conformes WCAG AA même pour les petites infos de droite : rouge suisse `#d62b1f` **4,97:1**, rouge doux `#b8564f` **4,69:1**. Un rouge plus clair serait passé sous 4,5:1.
+- 🌱 Aucun poids en plus : quelques lignes de CSS, pas de JavaScript.
+- Fichiers : `app/components/QuestionnaireAnswer.vue`, `app/components/QuestionnaireChoices.vue`.
+- ⚠️ Écart avec la maquette : dans Figma, le survol est en gris moyen et la réponse choisie en noir. À mettre à jour (états *Hover* et *Selected* du composant `Answer`).
+
+### Questionnaire : « Surprenez-moi » tire un canton au hasard
+
+- **Avant** : un lien gris souligné qui passait directement à l'étape suivante. On ne savait pas quelle destination avait été choisie.
+- **Après** : un **bouton** (style *Secondary*, contour noir, rouge doux au survol) qui **tire un canton au hasard** et le sélectionne sur la carte, comme si on avait cliqué dessus :
+  - le canton s'affiche en noir sur la carte, et son nom apparaît à gauche avec « Tiré au hasard » ;
+  - le bouton devient « Un autre canton au hasard » : un nouveau clic tire un autre canton, jamais le même deux fois de suite ;
+  - on reste sur l'étape, on continue avec « Suivant ». On peut aussi ajouter d'autres cantons à la main.
+- Le canton tiré est envoyé à la page résultats comme un canton normal (`cantons=VS`). Avant, on envoyait `cantons=surprise`, que la page résultats ne savait pas utiliser.
+- ♿ Le nom du canton tiré est dans la zone `aria-live` : le lecteur d'écran l'annonce à chaque tirage.
+- 🌱 Un peu moins de code : l'événement `next` entre la carte et le questionnaire ne sert plus et a été retiré. Le tirage, c'est `Math.random()`, sans librairie.
+- Fichiers : `app/components/QuestionnaireStepDestination.vue`, `app/components/QuestionnaireModal.vue`.
+- ⚠️ Écart avec la maquette : dans Figma, c'est encore un lien (*Button / Style=Back*). À mettre à jour.
+
+### Accueil : filet sous le mot dans « Vous avez envie de… »
+
+- Le filet gris passe **au-dessus → en dessous du mot** (Nature, Sport…). Il sépare le mot de son nombre d'activités, comme le filet sous le titre des cartes d'activités.
+- Survol et focus : le mot passe en rouge et le filet sous le mot devient noir (2 px, sans décaler la mise en page).
+- Espacements avec les variables du design system (`--spacing-md`) au lieu des 6 px en dur.
+- Fichier : `app/components/EnvieLink.vue`.
+- ⚠️ Écart avec la maquette : le filet est au-dessus du mot dans Figma (composant `EnvieLink`). À mettre à jour.
+
+### Boutons en forme de pilule
+
+- Tous les boutons du site passent des **angles droits** à une **pilule** (bords en demi-cercle), avec un **contour de 2 px** au lieu de 1 px : « Commencer » (accueil), « Retour » et « Suivant » (questionnaire), « Surprenez-moi » (carte), « Modifier mes choix » (résultats).
+- Trois variables dans `main.css`, utilisées par tous les boutons : `--button-radius` (999 px, pour que les bords soient toujours en demi-cercle, quelle que soit la hauteur du bouton), `--button-border` (2 px) et `--button-padding` (12 px en haut, 8 px en bas, 20 px sur les côtés, au lieu de 16 et 24 : les boutons étaient trop gros). Il y a 2 px de plus en haut qu'en bas parce que Frutiger laisse plus de place au-dessus des lettres qu'en dessous : avec une marge égale, le texte paraissait trop haut dans la pilule. Pour changer le style de tous les boutons, il suffit de modifier ces trois lignes.
+- Les liens texte (« Toutes les activités », « Fermer »…) ne changent pas : ce sont des liens, pas des boutons.
+- 🌱 Aucun poids en plus : du CSS, pas d'image.
+- ♿ Le contour de focus au clavier suit l'arrondi du bouton.
+- Fichiers : `app/assets/css/main.css`, `HomeHero.vue`, `QuestionnaireModal.vue`, `QuestionnaireStepDestination.vue`, `pages/resultats.vue`, `DESIGN.md`.
+- ⚠️ À faire : mettre à jour le composant `Button` dans Figma. Les boutons de la branche `export-sejour` (panier) devront aussi passer en pilule.
+
+### Liens « Toutes les activités / régions… » en pilule sans fond
+
+- Les liens soulignés au bout des sections (« Toutes les activités », « Toutes les régions », « Tout l'agenda », « Voir tout ») prennent la **même forme que les boutons** (pilule, contour 2 px, même taille), mais **sans fond**.
+- Le contour utilise `currentColor`, c'est-à-dire la couleur du texte. Il est noir sur fond clair et devient blanc tout seul dans la section Agenda (fond noir), sans règle CSS en plus. Au survol, le texte et le contour changent de couleur ensemble (rouge sur fond clair, gris clair sur fond noir).
+- ♿ La zone cliquable fait maintenant au moins 44 px de haut grâce à la marge intérieure. L'ancienne astuce (un `::after` invisible qui agrandissait la zone) n'est plus nécessaire et a été retirée.
+- Fichier : `app/components/TextLink.vue` (un seul composant pour les 4 liens).
+- ⚠️ Les liens texte des listes (« Site de l'hôtel », « Voir ») ne changent pas : ce sont des liens dans une ligne, pas des boutons de section.
+
+### Résultats : des icônes à la place des vignettes photo
+
+Reprend la nouvelle version de la maquette (*v2 — 09 Résultats*, composant *Icônes activités*).
+
+- Chaque activité a maintenant une **icône de son type**, à gauche du titre et toujours visible : marche, randonnée, glacier, téléphérique, train de montagne, musée (et aussi bains et bateau, pas encore utilisées). Les **vignettes photo au survol sont supprimées**.
+- Nouveau composant `app/components/ActivityIcon.vue`, avec le même nom que le composant Figma. On lui donne le nom de l'icône : `<ActivityIcon name="glacier" />`.
+  - Les tracés viennent de l'export SVG de Figma. Les 8 icônes y sont côte à côte, alors chaque icône a son propre `viewBox` (la « fenêtre » de 32 × 32 px qui la montre) au lieu de recalculer toutes les coordonnées.
+  - `stroke="currentColor"` : le trait prend la couleur du texte.
+- **Au survol** (ou au clavier), l'icône passe en **rouge suisse**, comme dans la maquette. Grâce à `currentColor`, une seule ligne de CSS suffit (`color`), sans deuxième version de l'icône.
+- `app/data/resultats.js` : champ `icon` à la place de `image` pour chaque activité.
+- Le petit texte au-dessus de la liste (« Aucune image au chargement, vignette au survol ») est supprimé. Écart avec la maquette, qui affiche « Icônes légères, aucune photo chargée ».
+
+### 🌱 Choix d'écoconception
+
+- Les icônes sont écrites **directement dans le HTML** (SVG en ligne) : **aucune requête** en plus.
+- Poids des 7 icônes : **4,5 Ko** dans la page, **0,8 Ko une fois compressées**. Avant, chaque vignette WebP pesait 1,3 à 1,9 Ko, plus une requête à chaque survol (mais rien sur mobile).
+- Les 3 vignettes de 120 × 80 px ne sont plus générées par `npm run generate`.
+- SVG seulement pour des formes simples, comme le demande la règle du projet : ce sont des pictogrammes de quelques traits, pas des photos vectorisées.
+
+### ♿ Accessibilité
+
+- Les icônes sont décoratives (`aria-hidden="true"`) : le titre de l'activité dit déjà ce que c'est, le lecteur d'écran ne les lit pas.
+
+### Écarts avec la maquette
+
+- Les en-têtes de colonnes « Canton » et « Détails » de la maquette ne sont pas encore codés.
+
+### Boutons : une hiérarchie à deux niveaux, un seul survol
+
+Avant, chaque bouton avait son propre style et son propre survol : fond noir, texte rouge, rouge doux, fond rouge… selon l'endroit.
+
+- **Deux niveaux**, définis **une seule fois** dans `main.css` (classes `.button`, `.button--primary`, `.button--secondary`) :
+  - **Principal** (rempli) : l'action importante de l'écran. « Suivant » / « Voir les activités » en noir, « Commencer » en blanc (sur la photo, un bouton noir se verrait mal).
+  - **Secondaire** (contour, sans fond) : « Retour », « Surprenez-moi », « Modifier mes choix », « Toutes les activités », « Toutes les régions », « Tout l'agenda », « Voir tout ».
+- **Même survol pour tous** : fond rouge suisse, texte blanc (contraste 4,97:1).
+- Le contour des boutons secondaires utilise `currentColor` : noir sur fond clair, blanc dans la section Agenda (fond noir), sans règle en plus.
+- Le bouton « Suivant » désactivé (rien de choisi) reste grisé et ne réagit pas au survol.
+- 🌱 Moins de CSS : 5 copies du style de bouton (accueil, questionnaire, carte, résultats, liens de section) remplacées par un seul bloc. `TextLink.vue` n'a plus de CSS du tout. La variable `--ctx-link-hover`, qui ne servait plus, est supprimée.
+- Fichiers : `main.css`, `HomeHero.vue`, `QuestionnaireModal.vue`, `QuestionnaireStepDestination.vue`, `TextLink.vue`, `pages/resultats.vue`, `DESIGN.md`.
+- ⚠️ À mettre à jour dans Figma (composant `Button`, états *Hover*).
+
 ## 02.12.2026 — Polices dans le projet
 
 Avant, aucune police n'était chargée : on ne voyait Venus+ Carrare et Frutiger que si elles étaient installées sur l'ordinateur. Les visiteurs voyaient Segoe UI, Helvetica ou Arial.
