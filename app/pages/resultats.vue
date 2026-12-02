@@ -1,5 +1,5 @@
 <!--
-  Résultats (« Organiser mon séjour ») — maquette Figma « Parcours — 09b », vue liste.
+  Résultats (« Revoir mes résultats » dans le menu) — maquette Figma « Parcours — 09b », vue liste.
   Pour l'instant toute la page est écrite ici. Elle est découpée en blocs qui portent
   le nom des composants Figma, pour pouvoir les sortir plus tard dans app/components/ :
   - .activity-row → ActivityListRow (une ligne de la liste d'activités)
@@ -10,7 +10,7 @@
 import { resultActivities, resultHotels } from '~/data/resultats'
 
 useHead({
-  title: 'Organiser mon séjour — Suisse Tourisme'
+  title: 'Mes résultats — Suisse Tourisme'
 })
 
 // Les réponses du questionnaire (vide tant qu'on ne les a pas lues).

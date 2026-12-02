@@ -45,13 +45,74 @@ Concerne toutes les étapes à réponses (3 à 7), qui utilisent les mêmes comp
 - Fichiers : `app/components/QuestionnaireStepDestination.vue`, `app/components/QuestionnaireModal.vue`.
 - ⚠️ Écart avec la maquette : dans Figma, c'est encore un lien (*Button / Style=Back*). À mettre à jour.
 
-### Accueil : filet sous le mot dans « Vous avez envie de… »
+### Accueil : « Vous avez envie de… », plus de hiérarchie
 
-- Le filet gris passe **au-dessus → en dessous du mot** (Nature, Sport…). Il sépare le mot de son nombre d'activités, comme le filet sous le titre des cartes d'activités.
-- Survol et focus : le mot passe en rouge et le filet sous le mot devient noir (2 px, sans décaler la mise en page).
-- Espacements avec les variables du design system (`--spacing-md`) au lieu des 6 px en dur.
+- Les mots (Nature, Sport…) passent du style **H2** au style **H3** (32 px). Avant, ils avaient la même taille que le titre de la section, « Vous avez envie de… » (40 à 56 px), et on ne voyait plus lequel était le titre.
+- Le filet est **au-dessus** du mot, comme dans la maquette. On l'avait d'abord déplacé sous le mot, puis remis en haut.
+- **Survol / focus** : le mot **et le filet** passent en **rouge suisse**. Le filet passe aussi à 2 px, grâce à une ombre intérieure : la bordure ne change pas d'épaisseur, donc rien ne bouge en dessous.
+- Espacements avec les variables du design system (`--spacing-md`, `--spacing-2xs`) au lieu des 6 px en dur.
 - Fichier : `app/components/EnvieLink.vue`.
-- ⚠️ Écart avec la maquette : le filet est au-dessus du mot dans Figma (composant `EnvieLink`). À mettre à jour.
+- ⚠️ Écart avec la maquette : dans Figma, les mots sont en H2 et le filet devient noir au survol (composant `EnvieLink`). À mettre à jour.
+
+### Points de suspension dans la police des titres
+
+- **Problème** : on lisait « Vous avez envie de. » et « Lausanne, Martigny, Zoug. » avec un seul point. Dans la police **Venus+ Carrare**, le caractère « … » (U+2026) est dessiné exactement comme un point « . » : même forme, même largeur (vérifié avec fonttools). C'est un défaut de la police, pas du code.
+- **Correction** : trois points « ... » à la place du caractère « … » dans les textes affichés en Venus+ Carrare : le titre « Vous avez envie de... » et le texte d'exemple du champ de départ (accueil et questionnaire).
+- Fichiers : `app/pages/index.vue`, `app/components/HomeHero.vue`, `app/components/QuestionnaireStepDepart.vue`.
+- Les textes en Frutiger (texte courant) gardent le vrai « … », qui s'y affiche bien.
+
+### Accueil : « Prochaines manifestations », deux colonnes et filtre par canton
+
+- **Deux colonnes** : la manifestation d'un côté (« Marché de Noël »), le lieu de l'autre (« Montreux · Vaud », en gris). Avant, tout était sur une ligne (« Marché de Noël de Montreux · Vaud »). Sur mobile, le lieu passe sous le titre.
+- **Données** (`app/data/home.js`) : chaque manifestation a maintenant `title`, `city` et `canton` (le code, ex. `VD`) séparés, au lieu d'un seul texte.
+- **Filtre « Cantons »**, comme dans la maquette (commentaire Figma « Ajout d'un filtre par canton ») :
+  - une **liste déroulante native** (`<select>`) habillée en bouton secondaire (pilule à contour), avec l'icône de filtre exportée de Figma (SVG en ligne, 1 tracé) ;
+  - toute la pilule est cliquable, icône comprise : le `<select>` couvre le bouton entier, l'icône est posée par-dessus sans bloquer le clic ;
+  - le filtre ne propose que les cantons qui ont une manifestation : on ne tombe jamais sur une liste vide ;
+  - il remplace le lien « Tout l'agenda », comme dans la maquette (la page `/agenda` n'existe pas encore).
+- 🌱 Le filtrage est fait dans le navigateur sur les données déjà présentes : **aucune requête**. Un `<select>` natif plutôt qu'un menu codé à la main : pas de JavaScript pour l'ouvrir, le fermer ou le parcourir au clavier.
+- ♿ Le `<select>` a un vrai `<label>` (« Filtrer les manifestations par canton »), caché visuellement mais lu par les lecteurs d'écran. La liste est dans une zone `aria-live` : la nouvelle liste est annoncée après un filtre. Contour de focus rouge sur toute la pilule.
+- Fichiers : `app/pages/index.vue`, `app/data/home.js`.
+- ⚠️ Écart avec la maquette : le bouton affiche « Tous les cantons » (puis le canton choisi) au lieu de « Cantons », pour qu'on sache toujours ce qui est filtré.
+
+### Menu : « Revoir mes résultats »
+
+- Le lien du menu qui apparaît après le questionnaire s'appelait « Organiser mon séjour », comme le bouton qui **ouvre** le questionnaire. Deux actions différentes avaient le même nom. Il s'appelle maintenant **« Revoir mes résultats »** : il ramène aux résultats du questionnaire déjà rempli.
+- Le titre de l'onglet de la page résultats devient « Mes résultats — Suisse Tourisme ».
+- Le bouton « Organiser mon séjour » qui ouvre le questionnaire ne change pas.
+- Fichiers : `app/components/SiteHeader.vue`, `app/pages/resultats.vue`.
+
+### Accueil : « Ce week-end, près de chez vous », les autres cartes s'effacent au survol
+
+- Quand on survole une carte d'activité, **les deux autres passent en gris et s'estompent** (`grayscale(1)` + opacité 50 %). La carte regardée garde ses couleurs : on voit tout de suite laquelle on va ouvrir.
+- 🌱 Uniquement en CSS, avec le sélecteur `:has()` : aucun JavaScript, aucune image en plus (c'est la même photo, filtrée par le navigateur).
+- Seulement avec une souris (`@media (hover: hover)`), pour qu'un tap sur mobile ne laisse pas les cartes grisées.
+- ♿ Même effet au clavier quand une carte a le focus (`:focus-within`). Transition de 0,2 s, coupée si la personne a demandé moins d'animations (`prefers-reduced-motion`).
+- Fichier : `app/pages/index.vue` (le style est sur la grille, pas dans `ActivityCard`, parce qu'il dépend des cartes voisines).
+- Le titre n'est plus souligné au survol : la mise en avant par le gris suffit, le soulignement faisait double emploi (`app/components/ActivityCard.vue`).
+- ⚠️ Pas dans la maquette Figma.
+
+### Accueil : texte des cartes d'activité regroupé
+
+- **Avant** : titre, puis un filet, puis deux colonnes (lieu à gauche, durée et prix à droite sur deux lignes). Le filet était presque invisible sur le fond gris, il séparait le titre de ses propres infos, et la colonne de droite ne s'alignait pas d'une carte à l'autre.
+- **Après** : un seul bloc aligné à gauche, lignes rapprochées (4 px) — titre, lieu en gris, puis « 2 h · 7 km · Gratuit » en noir sur une ligne.
+- Pourquoi : loi de proximité (Gestalt), le lieu et les infos appartiennent au titre ; tout aligné à gauche, les trois cartes s'alignent entre elles.
+- Code plus simple : plus de filet ni de colonnes ; les infos sont réunies avec `join(' · ')` dans une variable `factsText`.
+- Fichier : `app/components/ActivityCard.vue`.
+- ⚠️ Écart avec la maquette Figma (composant `ActivityCard` : filet + deux colonnes). À mettre à jour.
+
+### Accueil : une phrase de présentation pour chaque canton
+
+- Dans « Explorer la Suisse », quand on survole un canton, on voit maintenant **une phrase qui le présente** entre son nom et son nombre d'activités. Par exemple pour les Grisons : « Le plus grand canton : 150 vallées, l'Engadine, les glaciers et le Parc national. »
+- Les 26 textes sont dans `app/data/home.js` (champ `description` de chaque canton), à côté du nom et du nombre d'activités.
+- La largeur du texte est limitée à environ 32 caractères par ligne (`max-width: 32ch`) pour rester lisible dans la colonne de gauche.
+- Le nom du canton passe du style **H2** au style **H3** (32 px) : plus petit que le titre « Explorer la Suisse », on voit la hiérarchie. Ordre : nom, phrase, puis le nombre d'activités en bas du bloc, 16 px entre chaque (`--spacing-md`).
+- L'aide « Survolez un canton… » explique le titre : elle passe **juste sous « Explorer la Suisse »** (16 px au lieu de 40 px). Le bloc du canton est une autre information : il descend, à 64 px de l'aide (`--spacing-3xl`).
+- 🌱 Du texte seulement, déjà dans la page : aucune image, aucune requête.
+- ♿ Le bloc est dans une zone `aria-live` : le nom, la phrase et le nombre d'activités sont lus quand on arrive sur un canton au clavier.
+- Le bouton « Toutes les régions » est enlevé : la carte donne déjà accès à chaque canton, c'était un doublon. La page `/regions` reste dans `nitro.prerender.ignore`, car le menu « Régions » y mène toujours.
+- Fichiers : `app/data/home.js`, `app/pages/index.vue`.
+- ⚠️ Textes écrits pour la maquette : à faire relire. Pas dans Figma (composant `CantonInfo`).
 
 ### Boutons en forme de pilule
 

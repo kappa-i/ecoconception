@@ -36,39 +36,145 @@ export const activities = [
   }
 ]
 
+// Manifestations : la ville et le canton sont séparés du titre, pour les afficher
+// dans leur propre colonne et pouvoir filtrer par canton (code = celui de `cantons` plus bas).
 export const events = [
-  { date: '2026-11-22', label: '22 – 23 nov.', title: 'Marché de Noël de Montreux · Vaud' },
-  { date: '2026-11-29', label: '29 nov.', title: 'Fête de l’Escalade (cortège) · Genève' },
-  { date: '2026-12-06', label: '6 déc.', title: 'Saint-Nicolas, Fribourg · Fribourg' },
-  { date: '2026-12-13', label: '13 – 14 déc.', title: 'Marché de Noël de Bâle · Bâle-Ville' }
+  { date: '2026-11-22', label: '22 – 23 nov.', title: 'Marché de Noël', city: 'Montreux', canton: 'VD' },
+  { date: '2026-11-29', label: '29 nov.', title: 'Fête de l’Escalade (cortège)', city: 'Genève', canton: 'GE' },
+  { date: '2026-12-06', label: '6 déc.', title: 'Saint-Nicolas', city: 'Fribourg', canton: 'FR' },
+  { date: '2026-12-13', label: '13 – 14 déc.', title: 'Marché de Noël', city: 'Bâle', canton: 'BS' }
 ]
 
 // Codes = noms des calques de la carte SVG (Questionnaire/CantonMap).
 export const cantons = {
-  AG: { name: 'Argovie', count: 18 },
-  AI: { name: 'Appenzell Rhodes-Intérieures', count: 6 },
-  AR: { name: 'Appenzell Rhodes-Extérieures', count: 7 },
-  BE: { name: 'Berne', count: 41 },
-  BL: { name: 'Bâle-Campagne', count: 9 },
-  BS: { name: 'Bâle-Ville', count: 14 },
-  FR: { name: 'Fribourg', count: 17 },
-  GE: { name: 'Genève', count: 19 },
-  GL: { name: 'Glaris', count: 8 },
-  GR: { name: 'Grisons', count: 38 },
-  JU: { name: 'Jura', count: 11 },
-  LU: { name: 'Lucerne', count: 22 },
-  NE: { name: 'Neuchâtel', count: 13 },
-  NW: { name: 'Nidwald', count: 7 },
-  OW: { name: 'Obwald', count: 8 },
-  SG: { name: 'Saint-Gall', count: 16 },
-  SH: { name: 'Schaffhouse', count: 9 },
-  SO: { name: 'Soleure', count: 10 },
-  SZ: { name: 'Schwytz', count: 12 },
-  TG: { name: 'Thurgovie', count: 10 },
-  TI: { name: 'Tessin', count: 27 },
-  UR: { name: 'Uri', count: 9 },
-  VD: { name: 'Vaud', count: 24 },
-  VS: { name: 'Valais', count: 35 },
-  ZG: { name: 'Zoug', count: 6 },
-  ZH: { name: 'Zurich', count: 29 }
+  AG: {
+    name: 'Argovie',
+    count: 18,
+    description: 'Châteaux, vieilles villes et bains thermaux de Baden, le long de l’Aar.'
+  },
+  AI: {
+    name: 'Appenzell Rhodes-Intérieures',
+    count: 6,
+    description: 'Le plus petit canton : collines vertes, traditions vivantes et le massif de l’Alpstein.'
+  },
+  AR: {
+    name: 'Appenzell Rhodes-Extérieures',
+    count: 7,
+    description: 'Collines, maisons en bois et villages typiques au pied du Säntis.'
+  },
+  BE: {
+    name: 'Berne',
+    count: 41,
+    description: 'La capitale fédérale et l’Oberland : Eiger, Mönch, Jungfrau et lacs de Thoune et Brienz.'
+  },
+  BL: {
+    name: 'Bâle-Campagne',
+    count: 9,
+    description: 'Vergers de cerisiers, collines du Jura et sentiers tranquilles près de Bâle.'
+  },
+  BS: {
+    name: 'Bâle-Ville',
+    count: 14,
+    description: 'Ville d’art au bord du Rhin, avec près de 40 musées et une vieille ville animée.'
+  },
+  FR: {
+    name: 'Fribourg',
+    count: 17,
+    description: 'Villes médiévales, Gruyères et son château, fromages et Préalpes.'
+  },
+  GE: {
+    name: 'Genève',
+    count: 19,
+    description: 'Ville internationale au bout du Léman, entre parcs, jet d’eau et vignobles.'
+  },
+  GL: {
+    name: 'Glaris',
+    count: 8,
+    description: 'Montagnes abruptes et lacs de montagne, comme le Klöntalersee.'
+  },
+  GR: {
+    name: 'Grisons',
+    count: 38,
+    description: 'Le plus grand canton : 150 vallées, l’Engadine, les glaciers et le Parc national.'
+  },
+  JU: {
+    name: 'Jura',
+    count: 11,
+    description: 'Forêts, pâturages et chevaux des Franches-Montagnes, loin de la foule.'
+  },
+  LU: {
+    name: 'Lucerne',
+    count: 22,
+    description: 'La ville du pont de la Chapelle, au bord du lac des Quatre-Cantons, face au Pilate et au Rigi.'
+  },
+  NE: {
+    name: 'Neuchâtel',
+    count: 13,
+    description: 'Lac, vignobles et horlogerie, jusqu’au cirque du Creux-du-Van.'
+  },
+  NW: {
+    name: 'Nidwald',
+    count: 7,
+    description: 'Entre lac et montagne : le Stanserhorn et ses vues sur la Suisse centrale.'
+  },
+  OW: {
+    name: 'Obwald',
+    count: 8,
+    description: 'Lacs calmes et Titlis, au cœur de la Suisse.'
+  },
+  SG: {
+    name: 'Saint-Gall',
+    count: 16,
+    description: 'La bibliothèque de l’abbaye, classée à l’UNESCO, et les sommets de l’Alpstein.'
+  },
+  SH: {
+    name: 'Schaffhouse',
+    count: 9,
+    description: 'La vieille ville aux façades peintes et les chutes du Rhin, les plus grandes d’Europe.'
+  },
+  SO: {
+    name: 'Soleure',
+    count: 10,
+    description: 'Ville baroque au bord de l’Aar et crêtes du Jura comme le Weissenstein.'
+  },
+  SZ: {
+    name: 'Schwytz',
+    count: 12,
+    description: 'Berceau de la Suisse : lacs, Mythen et le monastère d’Einsiedeln.'
+  },
+  TG: {
+    name: 'Thurgovie',
+    count: 10,
+    description: 'Vergers de pommiers et pistes cyclables au bord du lac de Constance.'
+  },
+  TI: {
+    name: 'Tessin',
+    count: 27,
+    description: 'La Suisse italienne : lacs de Lugano et Majeur, palmiers et vallées sauvages.'
+  },
+  UR: {
+    name: 'Uri',
+    count: 9,
+    description: 'Le col du Gothard, le lac d’Uri et la légende de Guillaume Tell.'
+  },
+  VD: {
+    name: 'Vaud',
+    count: 24,
+    description: 'Le Léman, les vignes en terrasses de Lavaux et les Alpes vaudoises.'
+  },
+  VS: {
+    name: 'Valais',
+    count: 35,
+    description: 'Le Cervin, les plus hauts sommets du pays et des vignes au soleil.'
+  },
+  ZG: {
+    name: 'Zoug',
+    count: 6,
+    description: 'Petit canton au bord de son lac, connu pour ses couchers de soleil.'
+  },
+  ZH: {
+    name: 'Zurich',
+    count: 29,
+    description: 'Ville au bord du lac, entre musées, vieille ville et collines de l’Uetliberg.'
+  }
 }
