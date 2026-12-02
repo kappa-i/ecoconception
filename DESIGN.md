@@ -11,7 +11,9 @@
 
 > ⚠️ **Écoconception** : chaque webfont ajoute du poids et des requêtes.
 > - Charger **une seule graisse** de Venus+ Carrare (*Regular*), en `woff2`, **subsetée** aux caractères latins et en `font-display: swap`.
-> - Frutiger est sous licence payante. On peut la remplacer par une pile de polices système proche (`"Frutiger", "Segoe UI", "Helvetica Neue", Arial, sans-serif`), ce qui donne **0 Ko** à charger pour le texte courant.
+> - Frutiger : seulement **Regular et Bold**, en `woff2` subsetés eux aussi. Les styles en 500 utilisent le Regular et ceux en 600 le Bold.
+> - ⚠️ Frutiger est sous **licence payante** : à remplacer par une police système (0 Ko) si le site devait être publié hors du cadre scolaire.
+> - Total des trois fichiers : **43,5 Ko** (dans `public/fonts/`).
 
 ## Style visuel
 
