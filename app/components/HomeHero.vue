@@ -51,7 +51,7 @@ defineProps({
     />
     <div class="hero__scrim" aria-hidden="true" />
 
-    <SiteHeader :show-cta="false" class="hero__header" />
+    <SiteHeader class="hero__header" />
 
     <div class="hero__content" :class="`hero__content--${cta}`">
       <h1 class="hero__intro t-body-large">{{ intro }}</h1>

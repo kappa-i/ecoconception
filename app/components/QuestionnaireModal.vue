@@ -152,10 +152,13 @@ function showResults () {
     query.envies = answers.envies.join(',')
   }
 
-    localStorage.setItem('questionnaireDone','oui'),
-    localStorage.setItem('questionnaireAnswers', JSON.stringify(query)),  
-    
-    navigateTo({ path: '/resultats', query })
+  // On garde les réponses dans le navigateur (localStorage), pour que la page
+  // résultats et l'onglet « Organiser mon séjour » les retrouvent plus tard.
+  // localStorage ne stocke que du texte : JSON.stringify transforme l'objet en texte.
+  localStorage.setItem('questionnaireDone', 'oui')
+  localStorage.setItem('questionnaireAnswers', JSON.stringify(query))
+
+  navigateTo({ path: '/resultats', query })
 }
 
 // --- Pré-remplissage depuis l'URL ---

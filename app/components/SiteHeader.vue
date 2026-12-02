@@ -4,14 +4,14 @@
 -->
 <script setup>
 defineProps({
-  showCta: { type: Boolean, default: true }, //font obscure
+  // true : texte blanc (en-tête posé sur une photo). false : texte noir (fond clair).
   inverse: { type: Boolean, default: true }
 })
 
 const links = [
-  { to: '/activites', label: 'Activités', active: true },
+  { to: '/activites', label: 'Activités' },
   { to: '/regions', label: 'Régions' },
-  { to: '/recherche', label: 'Recherche' },
+  { to: '/recherche', label: 'Recherche' }
 ]
 
 const languages = [
@@ -33,7 +33,7 @@ onMounted(() => {
 
 <template>
   <header class="header t-label-button" :class="{ 'header--inverse': inverse }">
-    <BrandMark :inverse="inverse"class="header__brand" />
+    <BrandMark :inverse="inverse" class="header__brand" />
 
     <template v-for="variant in ['desktop', 'mobile']" :key="variant">
       <component
@@ -43,15 +43,19 @@ onMounted(() => {
         <summary v-if="variant === 'mobile'">Menu</summary>
         <div class="header__panel">
           <nav class="header__nav" :aria-label="variant === 'mobile' ? 'Navigation principale (mobile)' : 'Navigation principale'">
-            <NuxtLink 
+            <!--
+              Les onglets sont estompés (is-dim), sauf celui de la page en cours.
+              On ne l'écrit pas à la main : Nuxt ajoute tout seul la classe
+              router-link-exact-active et aria-current="page" sur le bon lien,
+              pour l'affichage comme pour les lecteurs d'écran.
+            -->
+            <NuxtLink
               v-for="link in links"
               :key="link.to"
               :to="link.to"
-              :class="{ 'is-dim': !link.active }"
-              :aria-current="link.active ? 'page' : undefined"
+              class="is-dim"
             >{{ link.label }}</NuxtLink>
-            <!-- « Revoir mes résultats » : ramène aux résultats du questionnaire déjà rempli.
-                 À ne pas confondre avec « Organiser mon séjour » (à droite), qui ouvre le questionnaire. -->
+            <!-- « Revoir mes résultats » : ramène aux résultats du questionnaire déjà rempli. -->
             <NuxtLink v-if="questionnaireDone" to="/resultats" class="header__cta">Revoir mes résultats</NuxtLink>
           </nav>
 
@@ -68,7 +72,6 @@ onMounted(() => {
                 >{{ lang.label }}</a>
               </li>
             </ul>
-            <NuxtLink v-if="showCta" :to="{ path: '/', query: { questionnaire: null } }" class="header__cta">Organiser mon séjour</NuxtLink>
           </div>
         </div>
       </component>

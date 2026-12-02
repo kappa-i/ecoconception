@@ -14,7 +14,16 @@ defineProps({
 </script>
 
 <template>
-  <NuxtLink :to="{ path: '/', query: { questionnaire: null, envie: slug } }" class="envie">
+  <!--
+    L'adresse du lien pointe vers l'accueil (/?questionnaire&envie=…). Nuxt croit donc
+    que c'est « la page en cours » et l'annoncerait ainsi aux lecteurs d'écran.
+    aria-current-value="false" l'en empêche : le lien ouvre le questionnaire.
+  -->
+  <NuxtLink
+    :to="{ path: '/', query: { questionnaire: null, envie: slug } }"
+    aria-current-value="false"
+    class="envie"
+  >
     <span class="envie__word t-h3">{{ word }}</span>
     <span class="envie__count t-body-small">{{ count }} activités</span>
   </NuxtLink>
