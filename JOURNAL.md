@@ -20,13 +20,25 @@ Branche `9-page-activité`. Codée à partir de l'écran *Parcours — 10* (page
 |---|---|
 | `app/pages/activites/[slug].vue` | La page. Les blocs portent le nom des composants Figma (`.activity-hero` = `ActivityHero`, `.train-access` = `TrainAccess`, `.season-bar` = `SeasonBar`, `.timeline-row` = `TimelineRow`), pour pouvoir les sortir en composants s'ils servent ailleurs. |
 | `app/data/activites.js` | Le contenu de la fiche, rangé par slug (données fictives de la maquette). |
-| `app/components/ActivityListRow.vue` | **Nouveau composant** : la ligne d'activité (titre, lieu, durée / prix, *Voir*). Elle était écrite dans `resultats.vue`. Elle sert maintenant à deux endroits (résultats et *À combiner avec*), donc elle devient un composant. |
-| `app/pages/resultats.vue` | Utilise `ActivityListRow` : 110 lignes de HTML et de CSS en moins. La note au-dessus de la liste devient « Liste sans image ». |
-| `app/data/resultats.js` | Les photos des activités sont retirées : plus de vignette au survol. |
+| `app/components/ActivityListRow.vue` | **Nouveau composant** : la ligne d'activité de *À combiner avec* (icône, titre, lieu, durée / prix, *Voir*). Même présentation que les lignes de la page résultats, sans la case à cocher du panier. |
+| `app/pages/resultats.vue` | Version de `main` gardée telle quelle (sélection, *Enregistrer*, icônes). Seul changement : l'option `show-cta` est retirée de l'appel à `SiteHeader`, puisqu'elle n'existe plus. |
 | `public/cantons-locator.svg` | La carte de situation : la carte des cantons, avec ses couleurs écrites dans le fichier. |
 | `nuxt.config.js` | `/activites/glacier-morteratsch` est maintenant généré. Les activités sans fiche sont listées une par une dans `nitro.prerender.ignore`. |
 
-**Composants réutilisés sans les modifier :** `SiteHeader`, `InfoRow` (infos pratiques et infos utiles), `TextLink` (horaire CFF), `SiteFooter`, et les fonds `section`, `section--inverse`, `section--muted` de `main.css`.
+**Composants réutilisés sans les modifier :** `SiteHeader`, `InfoRow` (infos pratiques et infos utiles), `TextLink` (horaire CFF), `ActivityIcon` (icônes de *À combiner avec*), `SiteFooter`, et les fonds `section`, `section--inverse`, `section--muted` de `main.css`.
+
+### Fusion avec `main`
+
+La branche a été mise à jour avec `main` (PR #10, #11 et #12, faites en parallèle). Quatre fichiers étaient en conflit :
+
+| Fichier | Ce qui a été gardé |
+|---|---|
+| `app/pages/resultats.vue` · `app/data/resultats.js` | La version de `main`. La page résultats a ses propres lignes, avec la case à cocher du panier : elle n'utilise donc pas `ActivityListRow`. |
+| `app/components/ActivityListRow.vue` | Adapté à `main` : une icône (`ActivityIcon`) devant le titre, rouge au survol, comme sur la page résultats. |
+| `app/components/EnvieLink.vue` | Le style de `main` (mot en H3, filet au-dessus) **et** notre correction d'accessibilité (`aria-current-value="false"`). |
+| `JOURNAL.md` | Les entrées des deux branches, l'une après l'autre. |
+
+Effet de `main` sur la fiche : *Voir l'horaire CFF* est maintenant un bouton à contour (`TextLink` a changé de style pour tout le site).
 
 ### Les sections
 
@@ -42,7 +54,7 @@ Branche `9-page-activité`. Codée à partir de l'écran *Parcours — 10* (page
 
 | Première visite | Ordinateur | Téléphone |
 |---|---|---|
-| HTML | 25,5 Ko (5,5 Ko compressé) | idem |
+| HTML | 27,8 Ko (6,0 Ko compressé) | idem |
 | CSS | 3,0 Ko (1,1 Ko compressé) | idem |
 | JavaScript, 7 fichiers | 223,1 Ko (85,5 Ko compressé) | idem |
 | Polices, jusqu'à 3 fichiers | 43,6 Ko | idem |
@@ -60,7 +72,7 @@ Chiffres calculés à partir des fichiers générés (compression gzip), pas mes
 - **Des liens plutôt que des widgets** : *Voir l'horaire CFF* et *Prévisions sur MétéoSuisse* sont de simples liens. Aucun script tiers d'horaires ni de météo.
 - **Saison et journée type en HTML et CSS** : la barre des 12 mois est une liste avec des bordures, sans image ni JavaScript.
 - **Presque aucun JavaScript propre à la page** : une seule lecture de `localStorage` pour le lieu de départ. Aucune requête : le lieu est déjà dans le navigateur, et on n'appelle pas d'API d'horaires.
-- **Plus aucune vignette au survol** sur les lignes d'activité (page résultats et *À combiner avec*) : `ActivityListRow` n'affiche que du texte. La page résultats ne contient plus aucune image, et son HTML passe de 18,8 à **17,0 Ko** (3,7 Ko compressé). Avant, le survol pouvait charger jusqu'à 3 vignettes (moins de 16 Ko).
+- **Aucune vignette photo dans *À combiner avec*** : une icône SVG écrite dans la page (environ 300 octets, aucune requête), comme sur la page résultats.
 
 ### ♿ Accessibilité
 
@@ -81,7 +93,8 @@ Chiffres calculés à partir des fichiers générés (compression gzip), pas mes
 - **Maquette** : elle écrit « Départ de Lausanne » et « Retour à Lausanne ». Le code affiche « Départ : Lausanne » et « Retour : Lausanne », pour éviter les fautes d'élision avec un autre lieu (« Départ de Aarau »).
 - **Fil d'Ariane** : *Grisons* et *Engadine* ne sont pas des liens, les pages régions n'existent pas.
 - **Six activités sans fiche** : leurs liens mènent à une 404. *Bains de Bormio* n'existe que dans *À combiner avec*.
-- **Vignettes au survol** : supprimées (décision du 02.12). L'entrée du 01.12 les décrit encore : elle raconte l'état de la page à cette date.
+- **Vignettes au survol** : supprimées et remplacées par des icônes (décision du 02.12). L'entrée du 01.12 les décrit encore : elle raconte l'état de la page à cette date.
+- **Panier « Mon séjour »** : la fiche n'a pas encore de bouton pour ajouter l'activité au séjour. La page résultats enregistre le panier dans `localStorage` (clé `sejourActivities`), prête à être réutilisée ici.
 - **Carte de situation** : la carte des cantons existe maintenant en deux fichiers (`app/assets/cantons.svg` pour l'accueil et le questionnaire, `public/cantons-locator.svg` pour la fiche). Si le tracé change, il faut modifier les deux.
 - **Filets des *Infos utiles*** : presque invisibles sur le fond gris.
 - Vérifié en capture d'écran à 1280 px et à 390 px (navigateur Edge). La règle `path:target` reste à contrôler dans Firefox et Safari : si elle ne marche pas, la carte s'affiche sans canton noirci.
@@ -92,7 +105,287 @@ Chiffres calculés à partir des fichiers générés (compression gzip), pas mes
 - [ ] Fiches des six autres activités (et les retirer de `nitro.prerender.ignore`)
 - [ ] Nouvelle photo du hero
 - [ ] Vraies durées de trajet selon le lieu de départ
+- [ ] Bouton « Ajouter à mon séjour » sur la fiche (clé `sejourActivities`)
 - [ ] Mesurer la page avec EcoIndex
+
+## 02.12.2026 — Modifications générales du site
+
+### Questionnaire : l'indication sous la carte ne ressemble plus à un bouton
+
+- **Avant** : « + ajouter un canton », en gris, sous les cantons choisis. Avec le « + » et le verbe à l'infinitif, ça ressemblait à un bouton, alors que ce n'était que du texte. On cliquait dessus et rien ne se passait.
+- **Après** : « Cliquez sur la carte pour en ajouter d'autres », en plus petit (style *Caption*). C'est une indication : elle dit ce qu'il faut faire, sans avoir l'air d'une action.
+- Fichier : `app/components/QuestionnaireStepDestination.vue`.
+- ♿ C'est plus clair pour tout le monde, surtout au clavier : on ne cherche plus à atteindre un « bouton » qui n'existe pas.
+- ⚠️ Écart avec la maquette Figma : le texte est à mettre à jour dans Figma.
+
+### Questionnaire : réponses sans virgule finale
+
+- Les virgules à la fin des réponses sont retirées (« Une journée, » → « Une journée », « Nature, » → « Nature »…). Avec l'espace plus grand entre les réponses, elles se lisent comme des choix séparés et plus comme une phrase.
+- Fichier : `app/data/questionnaire.js`.
+
+### Questionnaire : réponses plus espacées, rouges au survol
+
+Concerne toutes les étapes à réponses (3 à 7), qui utilisent les mêmes composants.
+
+- **Plus d'espace entre les réponses** : de 6 px à **24 px** (`--spacing-lg`). On voit mieux où finit une réponse et où commence la suivante.
+  - Sur mobile et sur les écrans d'ordinateur peu hauts (moins de 860 px, par exemple un portable), l'espace est de **16 px** (`--spacing-md`). Sinon, à l'étape « Envies » (6 réponses), les boutons Retour et Suivant sortaient de l'écran.
+- **Survol en rouge doux** : la réponse **et son info de droite** passent en rouge en même temps. Ce rouge est moins saturé (`--color-red-swiss-soft`, `#b8564f`) que le rouge suisse de la réponse choisie : on distingue « je pointe » de « j'ai choisi ». On voit tout de suite quelle info va avec quelle réponse.
+  - **Une réponse choisie reste rouge** (avec son info de droite), au lieu de passer en noir. Le rouge suit la réponse du survol jusqu'au clic : on voit le lien entre ce qu'on pointe et ce qu'on a choisi.
+  - Le rouge s'affiche aussi quand on arrive sur la réponse **au clavier** (focus).
+  - Seulement sur les écrans avec une souris (`@media (hover: hover)`) : sur mobile, un tap ne laisse pas une réponse rouge « bloquée ».
+- ♿ Contrastes sur blanc, conformes WCAG AA même pour les petites infos de droite : rouge suisse `#d62b1f` **4,97:1**, rouge doux `#b8564f` **4,69:1**. Un rouge plus clair serait passé sous 4,5:1.
+- 🌱 Aucun poids en plus : quelques lignes de CSS, pas de JavaScript.
+- Fichiers : `app/components/QuestionnaireAnswer.vue`, `app/components/QuestionnaireChoices.vue`.
+- ⚠️ Écart avec la maquette : dans Figma, le survol est en gris moyen et la réponse choisie en noir. À mettre à jour (états *Hover* et *Selected* du composant `Answer`).
+
+### Questionnaire : « Surprenez-moi » tire un canton au hasard
+
+- **Avant** : un lien gris souligné qui passait directement à l'étape suivante. On ne savait pas quelle destination avait été choisie.
+- **Après** : un **bouton** (style *Secondary*, contour noir, rouge doux au survol) qui **tire un canton au hasard** et le sélectionne sur la carte, comme si on avait cliqué dessus :
+  - le canton s'affiche en noir sur la carte, et son nom apparaît à gauche avec « Tiré au hasard » ;
+  - le bouton devient « Un autre canton au hasard » : un nouveau clic tire un autre canton, jamais le même deux fois de suite ;
+  - on reste sur l'étape, on continue avec « Suivant ». On peut aussi ajouter d'autres cantons à la main.
+- Le canton tiré est envoyé à la page résultats comme un canton normal (`cantons=VS`). Avant, on envoyait `cantons=surprise`, que la page résultats ne savait pas utiliser.
+- ♿ Le nom du canton tiré est dans la zone `aria-live` : le lecteur d'écran l'annonce à chaque tirage.
+- 🌱 Un peu moins de code : l'événement `next` entre la carte et le questionnaire ne sert plus et a été retiré. Le tirage, c'est `Math.random()`, sans librairie.
+- Fichiers : `app/components/QuestionnaireStepDestination.vue`, `app/components/QuestionnaireModal.vue`.
+- ⚠️ Écart avec la maquette : dans Figma, c'est encore un lien (*Button / Style=Back*). À mettre à jour.
+
+### Accueil : « Vous avez envie de… », plus de hiérarchie
+
+- Les mots (Nature, Sport…) passent du style **H2** au style **H3** (32 px). Avant, ils avaient la même taille que le titre de la section, « Vous avez envie de… » (40 à 56 px), et on ne voyait plus lequel était le titre.
+- Le filet est **au-dessus** du mot, comme dans la maquette. On l'avait d'abord déplacé sous le mot, puis remis en haut.
+- **Survol / focus** : le mot **et le filet** passent en **rouge suisse**. Le filet passe aussi à 2 px, grâce à une ombre intérieure : la bordure ne change pas d'épaisseur, donc rien ne bouge en dessous.
+- Espacements avec les variables du design system (`--spacing-md`, `--spacing-2xs`) au lieu des 6 px en dur.
+- Fichier : `app/components/EnvieLink.vue`.
+- ⚠️ Écart avec la maquette : dans Figma, les mots sont en H2 et le filet devient noir au survol (composant `EnvieLink`). À mettre à jour.
+
+### Points de suspension dans la police des titres
+
+- **Problème** : on lisait « Vous avez envie de. » et « Lausanne, Martigny, Zoug. » avec un seul point. Dans la police **Venus+ Carrare**, le caractère « … » (U+2026) est dessiné exactement comme un point « . » : même forme, même largeur (vérifié avec fonttools). C'est un défaut de la police, pas du code.
+- **Correction** : trois points « ... » à la place du caractère « … » dans les textes affichés en Venus+ Carrare : le titre « Vous avez envie de... » et le texte d'exemple du champ de départ (accueil et questionnaire).
+- Fichiers : `app/pages/index.vue`, `app/components/HomeHero.vue`, `app/components/QuestionnaireStepDepart.vue`.
+- Les textes en Frutiger (texte courant) gardent le vrai « … », qui s'y affiche bien.
+
+### Accueil : « Prochaines manifestations », deux colonnes et filtre par canton
+
+- **Deux colonnes** : la manifestation d'un côté (« Marché de Noël »), le lieu de l'autre (« Montreux · Vaud », en gris). Avant, tout était sur une ligne (« Marché de Noël de Montreux · Vaud »). Sur mobile, le lieu passe sous le titre.
+- **Données** (`app/data/home.js`) : chaque manifestation a maintenant `title`, `city` et `canton` (le code, ex. `VD`) séparés, au lieu d'un seul texte.
+- **Filtre « Cantons »**, comme dans la maquette (commentaire Figma « Ajout d'un filtre par canton ») :
+  - une **liste déroulante native** (`<select>`) habillée en bouton secondaire (pilule à contour), avec l'icône de filtre exportée de Figma (SVG en ligne, 1 tracé) ;
+  - toute la pilule est cliquable, icône comprise : le `<select>` couvre le bouton entier, l'icône est posée par-dessus sans bloquer le clic ;
+  - le filtre ne propose que les cantons qui ont une manifestation : on ne tombe jamais sur une liste vide ;
+  - il remplace le lien « Tout l'agenda », comme dans la maquette (la page `/agenda` n'existe pas encore).
+- 🌱 Le filtrage est fait dans le navigateur sur les données déjà présentes : **aucune requête**. Un `<select>` natif plutôt qu'un menu codé à la main : pas de JavaScript pour l'ouvrir, le fermer ou le parcourir au clavier.
+- ♿ Le `<select>` a un vrai `<label>` (« Filtrer les manifestations par canton »), caché visuellement mais lu par les lecteurs d'écran. La liste est dans une zone `aria-live` : la nouvelle liste est annoncée après un filtre. Contour de focus rouge sur toute la pilule.
+- Fichiers : `app/pages/index.vue`, `app/data/home.js`.
+- ⚠️ Écart avec la maquette : le bouton affiche « Tous les cantons » (puis le canton choisi) au lieu de « Cantons », pour qu'on sache toujours ce qui est filtré.
+
+### Menu : « Revoir mes résultats »
+
+- Le lien du menu qui apparaît après le questionnaire s'appelait « Organiser mon séjour », comme le bouton qui **ouvre** le questionnaire. Deux actions différentes avaient le même nom. Il s'appelle maintenant **« Revoir mes résultats »** : il ramène aux résultats du questionnaire déjà rempli.
+- Le titre de l'onglet de la page résultats devient « Mes résultats — Suisse Tourisme ».
+- Le bouton « Organiser mon séjour » qui ouvre le questionnaire ne change pas.
+- Fichiers : `app/components/SiteHeader.vue`, `app/pages/resultats.vue`.
+
+### Accueil : « Ce week-end, près de chez vous », les autres cartes s'effacent au survol
+
+- Quand on survole une carte d'activité, **les deux autres passent en gris et s'estompent** (`grayscale(1)` + opacité 50 %). La carte regardée garde ses couleurs : on voit tout de suite laquelle on va ouvrir.
+- 🌱 Uniquement en CSS, avec le sélecteur `:has()` : aucun JavaScript, aucune image en plus (c'est la même photo, filtrée par le navigateur).
+- Seulement avec une souris (`@media (hover: hover)`), pour qu'un tap sur mobile ne laisse pas les cartes grisées.
+- ♿ Même effet au clavier quand une carte a le focus (`:focus-within`). Transition de 0,2 s, coupée si la personne a demandé moins d'animations (`prefers-reduced-motion`).
+- Fichier : `app/pages/index.vue` (le style est sur la grille, pas dans `ActivityCard`, parce qu'il dépend des cartes voisines).
+- Le titre n'est plus souligné au survol : la mise en avant par le gris suffit, le soulignement faisait double emploi (`app/components/ActivityCard.vue`).
+- ⚠️ Pas dans la maquette Figma.
+
+### Accueil : texte des cartes d'activité regroupé
+
+- **Avant** : titre, puis un filet, puis deux colonnes (lieu à gauche, durée et prix à droite sur deux lignes). Le filet était presque invisible sur le fond gris, il séparait le titre de ses propres infos, et la colonne de droite ne s'alignait pas d'une carte à l'autre.
+- **Après** : un seul bloc aligné à gauche, lignes rapprochées (4 px) — titre, lieu en gris, puis « 2 h · 7 km · Gratuit » en noir sur une ligne.
+- Pourquoi : loi de proximité (Gestalt), le lieu et les infos appartiennent au titre ; tout aligné à gauche, les trois cartes s'alignent entre elles.
+- Code plus simple : plus de filet ni de colonnes ; les infos sont réunies avec `join(' · ')` dans une variable `factsText`.
+- Fichier : `app/components/ActivityCard.vue`.
+- ⚠️ Écart avec la maquette Figma (composant `ActivityCard` : filet + deux colonnes). À mettre à jour.
+
+### Accueil : une phrase de présentation pour chaque canton
+
+- Dans « Explorer la Suisse », quand on survole un canton, on voit maintenant **une phrase qui le présente** entre son nom et son nombre d'activités. Par exemple pour les Grisons : « Le plus grand canton : 150 vallées, l'Engadine, les glaciers et le Parc national. »
+- Les 26 textes sont dans `app/data/home.js` (champ `description` de chaque canton), à côté du nom et du nombre d'activités.
+- La largeur du texte est limitée à environ 32 caractères par ligne (`max-width: 32ch`) pour rester lisible dans la colonne de gauche.
+- Le nom du canton passe du style **H2** au style **H3** (32 px) : plus petit que le titre « Explorer la Suisse », on voit la hiérarchie. Ordre : nom, phrase, puis le nombre d'activités en bas du bloc, 16 px entre chaque (`--spacing-md`).
+- L'aide « Survolez un canton… » explique le titre : elle passe **juste sous « Explorer la Suisse »** (16 px au lieu de 40 px). Le bloc du canton est une autre information : il descend, à 64 px de l'aide (`--spacing-3xl`).
+- 🌱 Du texte seulement, déjà dans la page : aucune image, aucune requête.
+- ♿ Le bloc est dans une zone `aria-live` : le nom, la phrase et le nombre d'activités sont lus quand on arrive sur un canton au clavier.
+- Le bouton « Toutes les régions » est enlevé : la carte donne déjà accès à chaque canton, c'était un doublon. La page `/regions` reste dans `nitro.prerender.ignore`, car le menu « Régions » y mène toujours.
+- Fichiers : `app/data/home.js`, `app/pages/index.vue`.
+- ⚠️ Textes écrits pour la maquette : à faire relire. Pas dans Figma (composant `CantonInfo`).
+
+### Boutons en forme de pilule
+
+- Tous les boutons du site passent des **angles droits** à une **pilule** (bords en demi-cercle), avec un **contour de 2 px** au lieu de 1 px : « Commencer » (accueil), « Retour » et « Suivant » (questionnaire), « Surprenez-moi » (carte), « Modifier mes choix » (résultats).
+- Trois variables dans `main.css`, utilisées par tous les boutons : `--button-radius` (999 px, pour que les bords soient toujours en demi-cercle, quelle que soit la hauteur du bouton), `--button-border` (2 px) et `--button-padding` (12 px en haut, 8 px en bas, 20 px sur les côtés, au lieu de 16 et 24 : les boutons étaient trop gros). Il y a 2 px de plus en haut qu'en bas parce que Frutiger laisse plus de place au-dessus des lettres qu'en dessous : avec une marge égale, le texte paraissait trop haut dans la pilule. Pour changer le style de tous les boutons, il suffit de modifier ces trois lignes.
+- Les liens texte (« Toutes les activités », « Fermer »…) ne changent pas : ce sont des liens, pas des boutons.
+- 🌱 Aucun poids en plus : du CSS, pas d'image.
+- ♿ Le contour de focus au clavier suit l'arrondi du bouton.
+- Fichiers : `app/assets/css/main.css`, `HomeHero.vue`, `QuestionnaireModal.vue`, `QuestionnaireStepDestination.vue`, `pages/resultats.vue`, `DESIGN.md`.
+- ⚠️ À faire : mettre à jour le composant `Button` dans Figma. Les boutons de la branche `export-sejour` (panier) devront aussi passer en pilule.
+
+### Liens « Toutes les activités / régions… » en pilule sans fond
+
+- Les liens soulignés au bout des sections (« Toutes les activités », « Toutes les régions », « Tout l'agenda », « Voir tout ») prennent la **même forme que les boutons** (pilule, contour 2 px, même taille), mais **sans fond**.
+- Le contour utilise `currentColor`, c'est-à-dire la couleur du texte. Il est noir sur fond clair et devient blanc tout seul dans la section Agenda (fond noir), sans règle CSS en plus. Au survol, le texte et le contour changent de couleur ensemble (rouge sur fond clair, gris clair sur fond noir).
+- ♿ La zone cliquable fait maintenant au moins 44 px de haut grâce à la marge intérieure. L'ancienne astuce (un `::after` invisible qui agrandissait la zone) n'est plus nécessaire et a été retirée.
+- Fichier : `app/components/TextLink.vue` (un seul composant pour les 4 liens).
+- ⚠️ Les liens texte des listes (« Site de l'hôtel », « Voir ») ne changent pas : ce sont des liens dans une ligne, pas des boutons de section.
+
+### Résultats : des icônes à la place des vignettes photo
+
+Reprend la nouvelle version de la maquette (*v2 — 09 Résultats*, composant *Icônes activités*).
+
+- Chaque activité a maintenant une **icône de son type**, à gauche du titre et toujours visible : marche, randonnée, glacier, téléphérique, train de montagne, musée (et aussi bains et bateau, pas encore utilisées). Les **vignettes photo au survol sont supprimées**.
+- Nouveau composant `app/components/ActivityIcon.vue`, avec le même nom que le composant Figma. On lui donne le nom de l'icône : `<ActivityIcon name="glacier" />`.
+  - Les tracés viennent de l'export SVG de Figma. Les 8 icônes y sont côte à côte, alors chaque icône a son propre `viewBox` (la « fenêtre » de 32 × 32 px qui la montre) au lieu de recalculer toutes les coordonnées.
+  - `stroke="currentColor"` : le trait prend la couleur du texte.
+- **Au survol** (ou au clavier), l'icône passe en **rouge suisse**, comme dans la maquette. Grâce à `currentColor`, une seule ligne de CSS suffit (`color`), sans deuxième version de l'icône.
+- `app/data/resultats.js` : champ `icon` à la place de `image` pour chaque activité.
+- Le petit texte au-dessus de la liste (« Aucune image au chargement, vignette au survol ») est supprimé. Écart avec la maquette, qui affiche « Icônes légères, aucune photo chargée ».
+
+### 🌱 Choix d'écoconception
+
+- Les icônes sont écrites **directement dans le HTML** (SVG en ligne) : **aucune requête** en plus.
+- Poids des 7 icônes : **4,5 Ko** dans la page, **0,8 Ko une fois compressées**. Avant, chaque vignette WebP pesait 1,3 à 1,9 Ko, plus une requête à chaque survol (mais rien sur mobile).
+- Les 3 vignettes de 120 × 80 px ne sont plus générées par `npm run generate`.
+- SVG seulement pour des formes simples, comme le demande la règle du projet : ce sont des pictogrammes de quelques traits, pas des photos vectorisées.
+
+### ♿ Accessibilité
+
+- Les icônes sont décoratives (`aria-hidden="true"`) : le titre de l'activité dit déjà ce que c'est, le lecteur d'écran ne les lit pas.
+
+### Écarts avec la maquette
+
+- Les en-têtes de colonnes « Canton » et « Détails » de la maquette ne sont pas encore codés.
+
+### Boutons : une hiérarchie à deux niveaux, un seul survol
+
+Avant, chaque bouton avait son propre style et son propre survol : fond noir, texte rouge, rouge doux, fond rouge… selon l'endroit.
+
+- **Deux niveaux**, définis **une seule fois** dans `main.css` (classes `.button`, `.button--primary`, `.button--secondary`) :
+  - **Principal** (rempli) : l'action importante de l'écran. « Suivant » / « Voir les activités » en noir, « Commencer » en blanc (sur la photo, un bouton noir se verrait mal).
+  - **Secondaire** (contour, sans fond) : « Retour », « Surprenez-moi », « Modifier mes choix », « Toutes les activités », « Toutes les régions », « Tout l'agenda », « Voir tout ».
+- **Même survol pour tous** : fond rouge suisse, texte blanc (contraste 4,97:1).
+- Le contour des boutons secondaires utilise `currentColor` : noir sur fond clair, blanc dans la section Agenda (fond noir), sans règle en plus.
+- Le bouton « Suivant » désactivé (rien de choisi) reste grisé et ne réagit pas au survol.
+- 🌱 Moins de CSS : 5 copies du style de bouton (accueil, questionnaire, carte, résultats, liens de section) remplacées par un seul bloc. `TextLink.vue` n'a plus de CSS du tout. La variable `--ctx-link-hover`, qui ne servait plus, est supprimée.
+- Fichiers : `main.css`, `HomeHero.vue`, `QuestionnaireModal.vue`, `QuestionnaireStepDestination.vue`, `TextLink.vue`, `pages/resultats.vue`, `DESIGN.md`.
+- ⚠️ À mettre à jour dans Figma (composant `Button`, états *Hover*).
+
+## 02.12.2026 — Page résultats : sélection et « Enregistrer », comme la maquette 09c / 09d
+
+La page résultats suit maintenant la maquette Figma (écrans 09c et 09d). Cela remplace les boutons « + Ajouter » et la barre « Mon séjour » collée en bas, décrits dans l'entrée suivante.
+
+### Ce qui change
+
+- **Les cases n'apparaissent pas tout de suite.** Au départ, la liste est simple à lire, comme avant. Le bouton « **Choisir quoi enregistrer** » ouvre le *mode sélection* : une case ronde apparaît à gauche de chaque activité, hors du filet (cochée : rond noir avec une coche blanche), et le bouton devient « Enregistrer (3) ». « Annuler » décoche tout et cache les cases.
+- En mode sélection, **un clic n'importe où sur la ligne coche ou décoche l'activité**, au lieu d'ouvrir sa page. Le `<label>` de la case couvre toute la ligne, par-dessus le lien : c'est du HTML et du CSS, sans JavaScript. Hors mode sélection, la ligne redevient un lien vers l'activité.
+- Une activité cochée garde son **icône en rouge** (comme au survol), pour repérer d'un coup d'œil celles qu'on a gardées. Sélecteur CSS `:has(:checked)`, sans JavaScript.
+- Si une sélection a été faite lors d'une visite précédente (enregistrée dans `localStorage`), la page s'ouvre directement en mode sélection pour la montrer.
+- **En-tête** : deux boutons empilés à droite, de la même largeur.
+  - « **Choisir quoi enregistrer** », puis « **Enregistrer (3)** » en mode sélection : bouton principal, désactivé tant que rien n'est coché.
+  - « **Modifier mes critères** » : bouton secondaire (avant « Modifier mes choix »).
+- Dessous, « **3 activités sélectionnées** » en rouge. Quand rien n'est coché, c'est l'aide « Cochez les activités à garder », en gris.
+- **En-têtes de colonnes** « Canton » et « Détails » au-dessus de la liste, avec un filet plus foncé. La colonne n'affiche plus que le canton (« Grisons » au lieu de « Grisons · Engadine ») : nouveau champ `canton` dans `app/data/resultats.js`. `place` reste utilisé dans le mail.
+- **Pied de liste** : « Voir tout » à gauche, « **Annuler** » à droite, seulement en mode sélection. « Voir tout » reste un bouton secondaire (`TextLink`), comme les liens de fin de section de l'accueil, alors que dans la maquette c'est du texte seul : on garde la cohérence du site.
+- **Fenêtre « Votre parcours est prêt »** (maquette 09d), ouverte par « Enregistrer » :
+  - « Télécharger le PDF » ouvre la fenêtre d'impression, où l'on choisit « Enregistrer en PDF » ;
+  - « ou recevez-le par e-mail » : un champ e-mail et « Envoyer ». Le logiciel de mail s'ouvre avec l'adresse, l'objet et le texte déjà remplis, y compris le lien vers la page de chaque activité.
+- Supprimés : la barre « Afficher Liste / Carte / Programme » (pas dans la maquette, et « Carte » et « Programme » n'existaient pas), les boutons « + Ajouter » et la barre collée en bas.
+
+### 🌱 Écoconception
+
+- La fenêtre est un **`<dialog>` natif** du navigateur. `showModal()` gère seul le fond grisé, la touche Échap et le focus : aucune librairie de modale. Le bouton « Fermer » est un `<form method="dialog">`, qui marche sans code.
+- **Pas de serveur d'envoi de mail** : le bouton « Envoyer » ouvre un lien `mailto:`. L'adresse n'est ni envoyée au site, ni conservée (c'est écrit sous le champ).
+- **Pas de librairie PDF** : le PDF est fait par le navigateur, à partir de la mise en page d'impression en CSS. On n'imprime que les activités cochées.
+- La case ronde est la vraie case à cocher HTML, redessinée en CSS (`appearance: none`). La coche est faite avec deux bordures tournées, sans image ni icône.
+- Le CSS du panier est remplacé, pas ajouté. Les boutons utilisent les classes `.button` de `main.css`.
+
+### ♿ Accessibilité
+
+- Chaque case a un `<label>` lu par les lecteurs d'écran, par exemple « Garder Glacier de Morteratsch dans mon parcours, case cochée ». Elle marche au clavier (Tab puis Espace), avec un contour de focus rouge.
+- La case est au-dessus du lien de la ligne : cocher n'ouvre pas la page de l'activité.
+- « 3 activités sélectionnées » est dans une zone `aria-live`, lue à chaque changement.
+- Dans la fenêtre :
+  - le focus va sur « Fermer » ;
+  - Échap ferme la fenêtre ;
+  - le champ e-mail a un vrai `<label>`, `type="email"` et `autocomplete="email"`.
+- « Annuler » est lu « Annuler la sélection ».
+- Les en-têtes « Canton / Détails » sont cachés aux lecteurs d'écran (`aria-hidden`) : chaque ligne se lit déjà seule.
+
+### Vérifié
+
+- Desktop : pas de case au départ ; « Choisir quoi enregistrer » les fait apparaître ; avec 3 activités cochées, « Enregistrer (3) » et « 3 activités sélectionnées » en rouge, et la fenêtre s'ouvre ; « Annuler » cache les cases et vide la sélection.
+- Mobile (390 px) : les cases restent à gauche, les en-têtes de colonnes sont cachés, et les boutons prennent toute la largeur.
+
+### Écarts avec la maquette
+
+- La maquette affiche « Télécharger le PDF (45 ko) ». Le poids n'est pas affiché, car c'est le navigateur qui crée le PDF : on ne le connaît pas à l'avance. Une petite phrase explique « Enregistrer en PDF ».
+- La maquette n'affiche rien quand aucune activité n'est cochée. Ici, en mode sélection, l'aide « Cochez les activités à garder » s'affiche, pour qu'on comprenne à quoi servent les cases.
+- Dans la maquette 09c, les cases sont visibles directement. Ici, il faut d'abord cliquer sur « Choisir quoi enregistrer » (choix de lisibilité). À reporter dans Figma.
+- Fichiers : `app/pages/resultats.vue`, `app/data/resultats.js`.
+
+### « Où dormir » : même présentation que les activités
+
+- Les noms d'hôtel passent en style **H3**, comme les titres d'activité. Les lignes ont la même marge (24 px) et sont centrées verticalement.
+- Le titre de la section devient « **Quelques hôtels dans la région** » (avant « Où dormir, près de ces activités ») : plus court, et il dit simplement ce que contient la liste. Il reste en style **H3** (32 px). En H2, il était aussi grand que le titre de la page (« 12 activités… ») et ressemblait à un titre principal. Le fond gris de la section suffit à la séparer de la liste.
+- **Survol / clavier comme les activités** : les deux filets de la ligne passent en noir et « Site de l'hôtel » est souligné. Toute la ligne est cliquable. Pas d'icône.
+- À l'impression, l'adresse du site s'écrit toujours après le lien.
+- Le Rigi prend l'icône « montagne » (celle du glacier) au lieu du train.
+
+## 02.12.2026 — « Mon séjour » : panier d'activités et export
+
+Sur la page résultats, on peut maintenant **choisir** ses activités parmi les suggestions, puis **exporter** son séjour (impression, PDF ou mail). C'est comme un panier : on ajoute, on retire, et seul ce qui est choisi est exporté.
+
+### Comment ça marche
+
+- **Bouton « + Ajouter »** sur chaque activité. Une fois cliqué, il devient « ✓ Ajoutée » (fond noir).
+- **Barre « Mon séjour »** en bas de la liste. Elle reste collée en bas de l'écran pendant qu'on fait défiler la liste et affiche le nombre d'activités choisies. Dès qu'il y en a une, deux boutons apparaissent :
+  - **Imprimer ou PDF** : ouvre la fenêtre d'impression du navigateur, où l'on peut choisir « Enregistrer en PDF ».
+  - **M'envoyer par mail** : ouvre le logiciel de mail avec l'objet et le texte déjà remplis (activités choisies, plus les hôtels si on a demandé un hébergement).
+- **Mémorisation** : la liste est enregistrée dans le navigateur (`localStorage`, clé `sejourActivities`). Si on revient sur la page, les activités sont toujours cochées. La future page d'une activité pourra utiliser la même clé pour son propre bouton « Ajouter ».
+
+### Fichiers
+
+| Fichier | Rôle |
+|---|---|
+| `app/pages/resultats.vue` | Bouton « Ajouter » (`.activity-row__toggle`), barre `.export-bar`, texte du mail, styles d'impression |
+
+### 🌱 Choix d'écoconception
+
+- **Pas de librairie PDF** (par exemple jsPDF pèse environ 350 Ko) : c'est le navigateur qui fait le PDF, à partir de la page imprimée. **0 Ko** en plus.
+- **Pas d'envoi de mail par le site** : il faudrait un serveur et un service d'envoi. Le lien `mailto:` utilise le logiciel de mail de la personne. On ne collecte **aucune adresse e-mail**.
+- **Mise en page imprimée en CSS** (`@media print`) :
+  - on n'imprime que le titre « Mon séjour en Suisse », les activités ajoutées et les hôtels ;
+  - l'en-tête, le pied de page, les boutons et les vignettes sont cachés ;
+  - noir sur blanc, sans le fond gris de la section des hôtels, pour économiser l'encre ;
+  - une activité n'est jamais coupée entre deux pages.
+- **Le tri à l'impression est fait en CSS, sans JavaScript** (`:has(:checked)`). Si rien n'est coché et qu'on imprime avec Ctrl+P, toute la liste est imprimée plutôt qu'une page vide.
+- **Poids** : la page HTML passe de **18,8 à 25,1 Ko** (avant compression), à cause des 7 boutons et des styles. Le JavaScript et le CSS du site passent de **315,5 à 320,9 Ko** (+5,4 Ko avant compression). Aucune requête en plus.
+
+### ♿ Accessibilité
+
+- Chaque bouton « Ajouter » est une **vraie case à cocher HTML**, cachée visuellement, avec un `<label>`. Le lecteur d'écran lit « Ajouter Glacier de Morteratsch à mon séjour, case cochée / non cochée ». Les textes « + Ajouter » et « ✓ Ajoutée » sont seulement visuels.
+- Elle marche au **clavier** (Tab puis Espace). Le contour de focus rouge est mis sur tout le bouton.
+- Le bouton est **au-dessus du lien** de la ligne : cliquer sur « Ajouter » n'ouvre pas la page de l'activité.
+- Le nombre d'activités (« 3 activités dans mon séjour ») est dans une zone `aria-live` : il est lu à chaque ajout.
+- Testé en desktop (1440 px) et en mobile (le bouton passe sous les infos de l'activité).
+
+### Écarts avec la maquette et reste à faire
+
+- ⚠️ **Pas dans la maquette Figma** : le bouton « Ajouter » et la barre « Mon séjour » sont à dessiner dans Figma.
+- Les liens des hôtels sont encore fictifs (`#`) : ils sont cachés à l'impression tant qu'ils n'ont pas de vraie adresse.
+- Ajouter le bouton « Ajouter à mon séjour » sur la page d'une activité (branche `9-page-activité`), avec la même clé `sejourActivities`.
+- Plus tard : la vue « Programme » pourrait ranger le séjour par jour.
+- Sur mobile, la barre collée en bas prend de la place : à vérifier dans Figma.
+- Mise à jour après la fusion avec `main` : les boutons du panier utilisent les classes `.button` de `main.css`. « Imprimer ou PDF » est un bouton principal (rempli), « M'envoyer par mail » et « + Ajouter » sont des boutons secondaires (contour), « ✓ Ajoutée » est rempli en noir. La vignette photo est remplacée par l'icône de l'activité, comme sur `main`.
 
 ## 02.12.2026 — État des lieux du code et corrections
 

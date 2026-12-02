@@ -64,7 +64,7 @@ function useMyPosition () {
         v-model="depart"
         class="field__input t-h3"
         type="text"
-        placeholder="Lausanne, Martigny, Zoug…"
+        placeholder="Lausanne, Martigny, Zoug..."
         autocomplete="address-level2"
         autofocus
       >

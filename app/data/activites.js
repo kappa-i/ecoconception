@@ -67,22 +67,26 @@ export const activityDetails = {
       { label: 'Avec des enfants', value: 'Oui, dès 6 ans environ' }
     ],
 
-    // À combiner avec : des activités proches (mêmes champs que dans resultats.js).
+    // À combiner avec : des activités proches.
+    // `icon` : le pictogramme du type d'activité (voir app/components/ActivityIcon.vue).
     nearby: [
       {
         slug: 'diavolezza',
+        icon: 'telepherique',
         title: 'Diavolezza, vue sur le Bernina',
         place: 'Grisons · Engadine',
         facts: ['1 h · panorama', 'Dès 39 CHF']
       },
       {
         slug: 'musee-segantini',
+        icon: 'musee',
         title: 'Musée Segantini, St. Moritz',
         place: 'Grisons · Engadine',
         facts: ['1 h 30 · culture', '15 CHF']
       },
       {
         slug: 'bains-de-bormio',
+        icon: 'bains',
         title: 'Bains de Bormio (Italie)',
         place: 'Bernina Express · 1 h 40',
         facts: ['Demi-journée', 'Dès 48 EUR']

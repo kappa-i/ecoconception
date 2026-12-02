@@ -1,6 +1,6 @@
 <!--
   Answer (taille Medium) : une réponse du questionnaire en grande liste typographique.
-  Gris par défaut, gris foncé au survol, noir quand elle est choisie. Colonne d'infos à droite.
+  Gris par défaut, rouge doux au survol, rouge suisse quand elle est choisie. Colonne d'infos à droite.
   C'est un vrai bouton radio (ou case à cocher) caché visuellement : le clavier
   et les lecteurs d'écran fonctionnent comme avec un formulaire classique.
 -->
@@ -57,16 +57,43 @@ const emit = defineEmits(['change'])
   color: var(--color-text-meta);
   /* Respecte les retours à la ligne (\n) des textes. */
   white-space: pre-line;
+  transition: color 0.15s;
 }
 
-.answer:hover {
-  color: var(--color-text-meta);
+/*
+  Survol : la réponse ET son info de droite passent en rouge doux ensemble
+  (moins saturé que le rouge de la réponse choisie, pour qu'on distingue les deux).
+  On voit ainsi quelle info va avec quelle réponse (les deux colonnes sont liées).
+  Rouge doux sur blanc : contraste 4,7:1, conforme WCAG AA.
+  (hover: hover) : seulement avec une souris, pour qu'un tap sur mobile
+  ne laisse pas une réponse rouge « bloquée ».
+*/
+@media (hover: hover) {
+  .answer:hover,
+  .answer:hover .answer__meta {
+    color: var(--color-red-swiss-soft);
+  }
 }
 
+/* Même chose au clavier, quand la réponse a le focus. */
+.answer:has(input:focus-visible),
+.answer:has(input:focus-visible) .answer__meta {
+  color: var(--color-red-swiss-soft);
+}
+
+/*
+  Choisie : rouge suisse, avec son info de droite. Le survol montre la réponse
+  qu'on va choisir, le rouge vif qui reste montre celle qu'on a choisie.
+  On répète :hover et :focus-visible ici : sinon les règles du survol, plus
+  précises, gardent le rouge doux tant que la souris reste sur la réponse cliquée.
+*/
 .answer--selected,
+.answer--selected .answer__meta,
 .answer--selected:hover,
-.answer--selected .answer__meta {
-  color: var(--color-text-primary);
+.answer--selected:hover .answer__meta,
+.answer--selected:has(input:focus-visible),
+.answer--selected:has(input:focus-visible) .answer__meta {
+  color: var(--color-red-swiss);
 }
 
 /* Focus clavier : le bouton radio est caché, on souligne donc la réponse entière. */

@@ -1,4 +1,8 @@
-<!-- Button / Style=Link : lien texte souligné, sans flèche. -->
+<!--
+  Lien de fin de section (« Toutes les activités », « Toutes les régions »…).
+  C'est un bouton secondaire : contour sans fond, classes .button de main.css.
+  Sur fond sombre, le contour et le texte deviennent blancs tout seuls (currentColor).
+-->
 <script setup>
 defineProps({
   to: { type: String, required: true }
@@ -6,29 +10,5 @@ defineProps({
 </script>
 
 <template>
-  <NuxtLink :to="to" class="text-link t-label-button"><slot /></NuxtLink>
+  <NuxtLink :to="to" class="button button--secondary t-label-button"><slot /></NuxtLink>
 </template>
-
-<style scoped>
-.text-link {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  padding-block: var(--spacing-2xs);
-  color: inherit;
-  text-decoration: underline;
-  text-underline-position: from-font;
-  white-space: nowrap;
-}
-
-/* Agrandit la zone cliquable (44 px) sans changer la mise en page. */
-.text-link::after {
-  content: "";
-  position: absolute;
-  inset: -8px -4px;
-}
-
-.text-link:hover {
-  color: var(--ctx-link-hover);
-}
-</style>
