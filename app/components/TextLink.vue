@@ -1,7 +1,7 @@
 <!--
-  Lien de fin de section (« Toutes les activités », « Tout l'agenda »…).
+  Lien de fin de section (« Toutes les activités », « Toutes les régions »…).
   C'est un bouton secondaire : contour sans fond, classes .button de main.css.
-  Sur fond sombre (Agenda), le contour et le texte deviennent blancs tout seuls (currentColor).
+  Sur fond sombre, le contour et le texte deviennent blancs tout seuls (currentColor).
 -->
 <script setup>
 defineProps({

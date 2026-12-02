@@ -69,7 +69,7 @@ defineProps({
               class="start__input"
               type="text"
               name="depart"
-              placeholder="Lausanne, Martigny, Zoug…"
+              placeholder="Lausanne, Martigny, Zoug..."
               autocomplete="address-level2"
               required
             >

@@ -1,16 +1,23 @@
 <!--
-  ActivityCard : photo duotone (lazy-loading), titre, puis deux colonnes d'infos
-  sous un filet : lieu (gris) et durée / prix (noir). Survol : titre souligné.
+  ActivityCard : photo duotone (lazy-loading), puis un seul bloc de texte serré :
+  titre, lieu (gris) et durée / prix (noir) sur une ligne. Pas de filet : le lieu et
+  les infos appartiennent au titre (loi de proximité), on ne les sépare pas. Survol : les autres cartes
+  passent en gris (style dans index.vue), le titre n'est pas souligné.
   Toute la carte est cliquable via le lien du titre.
 -->
 <script setup>
-defineProps({
+const props = defineProps({
   slug: { type: String, required: true },
   title: { type: String, required: true },
   place: { type: String, required: true },
   facts: { type: Array, required: true },
   // Sans image : bloc noir à la place de la photo.
   image: { type: Object, default: null }
+})
+
+// Les infos (["2 h · 7 km", "Gratuit"]) réunies sur une ligne, séparées par « · ».
+const factsText = computed(() => {
+  return props.facts.join(' · ')
 })
 </script>
 
@@ -33,16 +40,13 @@ defineProps({
       decoding="async"
     />
     <div v-else class="card__image" aria-hidden="true" />
-    <h3 class="card__title t-h4">
-      <NuxtLink :to="`/activites/${slug}`" class="card__link">{{ title }}</NuxtLink>
-    </h3>
-    <div class="card__info t-label-tag">
-      <p class="card__place">{{ place }}</p>
-      <p class="card__facts">
-        <template v-for="(fact, i) in facts" :key="fact">
-          <br v-if="i > 0">{{ fact }}
-        </template>
-      </p>
+    <div class="card__text">
+      <h3 class="card__title t-h4">
+        <NuxtLink :to="`/activites/${slug}`" class="card__link">{{ title }}</NuxtLink>
+      </h3>
+      <p class="card__place t-label-tag">{{ place }}</p>
+      <!-- Durée et prix sur une ligne : « 2 h · 7 km · Gratuit » -->
+      <p class="card__facts t-label-tag">{{ factsText }}</p>
     </div>
   </article>
 </template>
@@ -73,25 +77,14 @@ defineProps({
   inset: 0;
 }
 
-.card:hover .card__link {
-  text-decoration: underline;
-}
-
-.card__info {
+/* Titre, lieu et infos : un seul groupe, lignes rapprochées (4 px). */
+.card__text {
   display: flex;
-  align-items: flex-start;
-  gap: var(--spacing-md);
-  padding-top: 12px;
-  border-top: 1px solid var(--color-border-rule);
+  flex-direction: column;
+  gap: var(--spacing-2xs);
 }
 
 .card__place {
-  flex: 1;
-  min-width: 0;
   color: var(--color-text-meta);
-}
-
-.card__facts {
-  white-space: nowrap;
 }
 </style>

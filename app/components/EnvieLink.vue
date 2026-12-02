@@ -1,8 +1,9 @@
 <!--
   EnvieLink : un mot en très grand + le nombre d'activités. Aucune image.
   Ouvre le questionnaire avec l'envie déjà cochée (?envie=nature).
-  Le filet est sous le mot : il sépare le mot de son nombre d'activités.
-  Survol / focus : mot en rouge, filet noir de 2 px (sans décaler la mise en page).
+  Le mot est en style H3, plus petit que le titre de section (H2) : on voit la hiérarchie.
+  Filet au-dessus du mot. Survol / focus : mot et filet en rouge, filet de 2 px
+  (sans décaler la mise en page).
 -->
 <script setup>
 defineProps({
@@ -14,7 +15,7 @@ defineProps({
 
 <template>
   <NuxtLink :to="{ path: '/', query: { questionnaire: null, envie: slug } }" class="envie">
-    <span class="envie__word t-h2">{{ word }}</span>
+    <span class="envie__word t-h3">{{ word }}</span>
     <span class="envie__count t-body-small">{{ count }} activités</span>
   </NuxtLink>
 </template>
@@ -23,26 +24,32 @@ defineProps({
 .envie {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-md);
+  gap: var(--spacing-2xs);
+  padding-top: var(--spacing-md);
+  border-top: 1px solid var(--color-border-rule);
   text-decoration: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
 
-/* padding-bottom : de la place pour les lettres qui descendent (le « p » de Sport). */
 .envie__word {
-  padding-bottom: var(--spacing-md);
-  border-bottom: 1px solid var(--color-border-rule);
-  transition: color 0.15s, border-color 0.15s;
+  transition: color 0.15s;
 }
 
 .envie__count {
   color: var(--color-text-meta);
 }
 
+/* Le filet passe à 2 px avec une ombre intérieure d'1 px en plus de la bordure :
+   la bordure ne change pas d'épaisseur, donc rien ne bouge sous le filet. */
+.envie:hover,
+.envie:focus-visible {
+  border-top-color: var(--color-red-swiss);
+  box-shadow: inset 0 1px 0 var(--color-red-swiss);
+}
+
 .envie:hover .envie__word,
 .envie:focus-visible .envie__word {
   color: var(--color-red-swiss);
-  border-bottom-color: var(--color-text-primary);
-  box-shadow: inset 0 -1px 0 var(--color-text-primary);
 }
 
 .envie:focus-visible {
