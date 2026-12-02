@@ -2,6 +2,7 @@
 // ⚠️ Données fictives reprises de la maquette Figma : à remplacer par les vraies données,
 // filtrées selon les réponses du questionnaire.
 // `icon` : le pictogramme du type d'activité (voir app/components/ActivityIcon.vue).
+// `canton` : affiché dans la colonne « Canton » ; `place` (canton · région) sert au mail.
 
 export const resultActivities = [
   {
@@ -9,6 +10,7 @@ export const resultActivities = [
     icon: 'glacier',
     title: 'Glacier de Morteratsch',
     place: 'Grisons · Engadine',
+    canton: 'Grisons',
     facts: ['2 h · 7 km', 'Gratuit']
   },
   {
@@ -16,6 +18,7 @@ export const resultActivities = [
     icon: 'randonnee',
     title: 'Sentier de l’Eiger',
     place: 'Berne · Oberland bernois',
+    canton: 'Berne',
     facts: ['2 h 30 · 6 km', 'Dès 64 CHF']
   },
   {
@@ -23,6 +26,7 @@ export const resultActivities = [
     icon: 'marche',
     title: 'Balade autour de Weggis',
     place: 'Lucerne · Lac des Quatre-Cantons',
+    canton: 'Lucerne',
     facts: ['1 h 30 · 5 km', 'Gratuit']
   },
   {
@@ -30,6 +34,7 @@ export const resultActivities = [
     icon: 'telepherique',
     title: 'Diavolezza, vue sur le Bernina',
     place: 'Grisons · Engadine',
+    canton: 'Grisons',
     facts: ['1 h · panorama', 'Dès 39 CHF']
   },
   {
@@ -37,13 +42,15 @@ export const resultActivities = [
     icon: 'randonnee',
     title: 'Kleine Scheidegg – Wengen',
     place: 'Berne · Oberland bernois',
+    canton: 'Berne',
     facts: ['3 h · 9 km', 'Gratuit']
   },
   {
     slug: 'rigi',
-    icon: 'train',
+    icon: 'glacier', // icône « montagne » (la même que le glacier)
     title: 'Rigi, la reine des montagnes',
     place: 'Lucerne · Suisse centrale',
+    canton: 'Lucerne',
     facts: ['Journée', 'Dès 72 CHF']
   },
   {
@@ -51,6 +58,7 @@ export const resultActivities = [
     icon: 'musee',
     title: 'Musée Segantini, St. Moritz',
     place: 'Grisons · Engadine',
+    canton: 'Grisons',
     facts: ['1 h 30 · culture', '15 CHF']
   }
 ]
