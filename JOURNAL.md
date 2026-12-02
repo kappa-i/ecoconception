@@ -173,6 +173,53 @@ Avant, chaque bouton avait son propre style et son propre survol : fond noir, te
 - Fichiers : `main.css`, `HomeHero.vue`, `QuestionnaireModal.vue`, `QuestionnaireStepDestination.vue`, `TextLink.vue`, `pages/resultats.vue`, `DESIGN.md`.
 - ⚠️ À mettre à jour dans Figma (composant `Button`, états *Hover*).
 
+## 02.12.2026 — « Mon séjour » : panier d'activités et export
+
+Sur la page résultats, on peut maintenant **choisir** ses activités parmi les suggestions, puis **exporter** son séjour (impression, PDF ou mail). C'est comme un panier : on ajoute, on retire, et seul ce qui est choisi est exporté.
+
+### Comment ça marche
+
+- **Bouton « + Ajouter »** sur chaque activité. Une fois cliqué, il devient « ✓ Ajoutée » (fond noir).
+- **Barre « Mon séjour »** en bas de la liste. Elle reste collée en bas de l'écran pendant qu'on fait défiler la liste et affiche le nombre d'activités choisies. Dès qu'il y en a une, deux boutons apparaissent :
+  - **Imprimer ou PDF** : ouvre la fenêtre d'impression du navigateur, où l'on peut choisir « Enregistrer en PDF ».
+  - **M'envoyer par mail** : ouvre le logiciel de mail avec l'objet et le texte déjà remplis (activités choisies, plus les hôtels si on a demandé un hébergement).
+- **Mémorisation** : la liste est enregistrée dans le navigateur (`localStorage`, clé `sejourActivities`). Si on revient sur la page, les activités sont toujours cochées. La future page d'une activité pourra utiliser la même clé pour son propre bouton « Ajouter ».
+
+### Fichiers
+
+| Fichier | Rôle |
+|---|---|
+| `app/pages/resultats.vue` | Bouton « Ajouter » (`.activity-row__toggle`), barre `.export-bar`, texte du mail, styles d'impression |
+
+### 🌱 Choix d'écoconception
+
+- **Pas de librairie PDF** (par exemple jsPDF pèse environ 350 Ko) : c'est le navigateur qui fait le PDF, à partir de la page imprimée. **0 Ko** en plus.
+- **Pas d'envoi de mail par le site** : il faudrait un serveur et un service d'envoi. Le lien `mailto:` utilise le logiciel de mail de la personne. On ne collecte **aucune adresse e-mail**.
+- **Mise en page imprimée en CSS** (`@media print`) :
+  - on n'imprime que le titre « Mon séjour en Suisse », les activités ajoutées et les hôtels ;
+  - l'en-tête, le pied de page, les boutons et les vignettes sont cachés ;
+  - noir sur blanc, sans le fond gris de la section des hôtels, pour économiser l'encre ;
+  - une activité n'est jamais coupée entre deux pages.
+- **Le tri à l'impression est fait en CSS, sans JavaScript** (`:has(:checked)`). Si rien n'est coché et qu'on imprime avec Ctrl+P, toute la liste est imprimée plutôt qu'une page vide.
+- **Poids** : la page HTML passe de **18,8 à 25,1 Ko** (avant compression), à cause des 7 boutons et des styles. Le JavaScript et le CSS du site passent de **315,5 à 320,9 Ko** (+5,4 Ko avant compression). Aucune requête en plus.
+
+### ♿ Accessibilité
+
+- Chaque bouton « Ajouter » est une **vraie case à cocher HTML**, cachée visuellement, avec un `<label>`. Le lecteur d'écran lit « Ajouter Glacier de Morteratsch à mon séjour, case cochée / non cochée ». Les textes « + Ajouter » et « ✓ Ajoutée » sont seulement visuels.
+- Elle marche au **clavier** (Tab puis Espace). Le contour de focus rouge est mis sur tout le bouton.
+- Le bouton est **au-dessus du lien** de la ligne : cliquer sur « Ajouter » n'ouvre pas la page de l'activité.
+- Le nombre d'activités (« 3 activités dans mon séjour ») est dans une zone `aria-live` : il est lu à chaque ajout.
+- Testé en desktop (1440 px) et en mobile (le bouton passe sous les infos de l'activité).
+
+### Écarts avec la maquette et reste à faire
+
+- ⚠️ **Pas dans la maquette Figma** : le bouton « Ajouter » et la barre « Mon séjour » sont à dessiner dans Figma.
+- Les liens des hôtels sont encore fictifs (`#`) : ils sont cachés à l'impression tant qu'ils n'ont pas de vraie adresse.
+- Ajouter le bouton « Ajouter à mon séjour » sur la page d'une activité (branche `9-page-activité`), avec la même clé `sejourActivities`.
+- Plus tard : la vue « Programme » pourrait ranger le séjour par jour.
+- Sur mobile, la barre collée en bas prend de la place : à vérifier dans Figma.
+- Mise à jour après la fusion avec `main` : les boutons du panier utilisent les classes `.button` de `main.css`. « Imprimer ou PDF » est un bouton principal (rempli), « M'envoyer par mail » et « + Ajouter » sont des boutons secondaires (contour), « ✓ Ajoutée » est rempli en noir. La vignette photo est remplacée par l'icône de l'activité, comme sur `main`.
+
 ## 02.12.2026 — Polices dans le projet
 
 Avant, aucune police n'était chargée : on ne voyait Venus+ Carrare et Frutiger que si elles étaient installées sur l'ordinateur. Les visiteurs voyaient Segoe UI, Helvetica ou Arial.
