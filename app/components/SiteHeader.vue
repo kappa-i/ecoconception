@@ -55,7 +55,9 @@ onMounted(() => {
               :to="link.to"
               class="is-dim"
             >{{ link.label }}</NuxtLink>
-            <NuxtLink v-if="questionnaireDone" to="/resultats" class="header__cta">Organiser mon séjour</NuxtLink>
+            <!-- « Revoir mes résultats » : ramène aux résultats du questionnaire déjà rempli.
+                 À ne pas confondre avec « Organiser mon séjour » (à droite), qui ouvre le questionnaire. -->
+            <NuxtLink v-if="questionnaireDone" to="/resultats" class="header__cta">Revoir mes résultats</NuxtLink>
           </nav>
 
           <div class="header__right">

@@ -9,10 +9,8 @@ import { cantons } from '~/data/home'
 
 // v-model:cantons → liste des codes choisis, ex. ['GR', 'BE']
 const selectedCantons = defineModel('cantons', { type: Array, default: () => [] })
-// v-model:surprise → true si l'utilisateur a choisi « Peu importe »
+// v-model:surprise → true si le canton choisi a été tiré au hasard (« Surprenez-moi »)
 const surprise = defineModel('surprise', { type: Boolean, default: false })
-
-const emit = defineEmits(['next'])
 
 // Le fichier SVG contient une ligne par canton : <path id="VD" d="…"/>.
 // On récupère le code et le tracé de chaque canton pour dessiner la carte avec Vue.
@@ -54,10 +52,26 @@ const selectionText = computed(() => {
   return names.join(', ')
 })
 
-function chooseSurprise () {
-  selectedCantons.value = []
+/*
+  « Surprenez-moi » : on tire un canton au hasard et on le sélectionne sur la carte,
+  pour que la personne voie lequel a été choisi. On reste sur l'étape : elle peut
+  retirer un autre canton, en ajouter d'autres à la main, ou continuer avec « Suivant ».
+*/
+function chooseRandomCanton () {
+  // Les cantons possibles : tous, sauf celui déjà affiché
+  // (sinon un 2e clic pourrait retomber sur le même et ne rien changer).
+  const possibleCodes = []
+  for (const shape of cantonShapes) {
+    if (!isSelected(shape.code)) {
+      possibleCodes.push(shape.code)
+    }
+  }
+
+  const randomIndex = Math.floor(Math.random() * possibleCodes.length)
+  const randomCode = possibleCodes[randomIndex]
+
+  selectedCantons.value = [randomCode]
   surprise.value = true
-  emit('next')
 }
 
 // --- Étiquette avec le nom du canton survolé (ordinateur seulement, voir le CSS) ---
@@ -125,19 +139,24 @@ function moveTooltip (event) {
 
     <div class="destination__selection">
       <p class="destination__chosen t-label-tag" aria-live="polite">
-        <template v-if="selectedCantons.length > 0">
+        <template v-if="surprise">
           {{ selectionText }}<br>
-          <span class="destination__hint">+ ajouter un canton</span>
+          <span class="destination__hint t-caption">Tiré au hasard</span>
         </template>
-        <template v-else-if="surprise">
-          Peu importe : on vous surprend
+        <template v-else-if="selectedCantons.length > 0">
+          {{ selectionText }}<br>
+          <!-- Simple indication, pas une action : pas de « + » ni de verbe à l'infinitif,
+               pour ne pas ressembler à un bouton. -->
+          <span class="destination__hint t-caption">Cliquez sur la carte pour en ajouter d’autres</span>
         </template>
         <template v-else>
           Cliquez sur un ou plusieurs cantons
         </template>
       </p>
-      <button type="button" class="back-link t-label-button" @click="chooseSurprise">
-        Peu importe, surprenez-moi
+      <!-- Le nom du canton tiré est annoncé par la zone aria-live juste au-dessus. -->
+      <button type="button" class="button button--secondary t-label-button" @click="chooseRandomCanton">
+        <template v-if="surprise">Un autre canton au hasard</template>
+        <template v-else>Peu importe, surprenez-moi</template>
       </button>
     </div>
   </div>
@@ -219,18 +238,6 @@ function moveTooltip (event) {
   color: var(--color-text-meta);
 }
 
-/* Button / Style=Back : lien texte gris souligné. */
-.back-link {
-  padding: var(--spacing-2xs) 0;
-  border: 0;
-  background: none;
-  color: var(--color-text-meta);
-  font-family: inherit;
-  text-decoration: underline;
-  cursor: pointer;
-}
 
-.back-link:hover {
-  color: var(--color-text-primary);
-}
+
 </style>

@@ -61,9 +61,19 @@ function choose (value) {
 .choices {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  /* Espace net entre les réponses : on voit tout de suite où finit l'une et où commence
+     la suivante, et quelle info de droite va avec quelle réponse. */
+  gap: var(--spacing-lg);
   margin: 0;
   padding: 0;
   border: 0;
+}
+
+/* Mobile, et écrans d'ordinateur peu hauts (portables) : un peu moins d'espace,
+   pour que les 6 réponses de l'étape « Envies » et les boutons tiennent sans défiler. */
+@media (max-width: 800px), (max-height: 860px) {
+  .choices {
+    gap: var(--spacing-md);
+  }
 }
 </style>
