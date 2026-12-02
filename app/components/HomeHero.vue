@@ -1,5 +1,5 @@
 <!--
-  Hero de l'accueil : photo duotone (WebP via Nuxt Image, seule image au-dessus de la
+  Hero de l'accueil : photo de montagne (WebP via Nuxt Image, seule image au-dessus de la
   ligne de flottaison → préchargée), voile ink en CSS, en-tête Double, intro et CTA.
   - cta="inline" (Figma CTA=Inline) : la 1re question du questionnaire dans le hero.
     « Commencer » ouvre le questionnaire directement à l'étape 2, avec le lieu de départ
@@ -37,12 +37,18 @@ defineProps({
 
 <template>
   <section class="hero">
+    <!--
+      Photo de la maquette, avec le trait blanc peint sur le relief (il fait partie de l'image).
+      Le fichier source fait 1198 px de large : on ne demande donc pas de taille au-dessus
+      de 1024 px (sm = 640, md = 768, lg = 1024), une image plus grande serait juste agrandie.
+      densities="x1" : pas de version double pour les écrans haute densité.
+    -->
     <NuxtImg
       class="hero__photo"
-      src="/images/hero-eiger.jpg"
-      width="1600"
-      height="1067"
-      sizes="sm:100vw md:100vw lg:100vw xl:100vw 2xl:100vw"
+      src="/images/hero-accueil.jpg"
+      width="1198"
+      height="720"
+      sizes="sm:100vw md:100vw lg:100vw"
       densities="x1"
       format="webp"
       alt=""

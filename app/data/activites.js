@@ -12,7 +12,8 @@ export const activityDetails = {
     region: 'Engadine',
 
     // Photo du hero : fichier source dans public/images/, converti en WebP par Nuxt Image.
-    image: { src: '/images/morteratsch.jpg', width: 900, height: 600 },
+    // Le trait blanc sur le relief fait partie de l'image.
+    image: { src: '/images/hero-glacier.jpg', width: 1198, height: 620 },
 
     // Les faits clés, en bas à droite du hero.
     keyFacts: ['2 h · 7 km · facile', 'Juin à octobre', 'Gratuit'],
@@ -45,7 +46,7 @@ export const activityDetails = {
       duration: '3 h 05',
       via: 'Coire → Morteratsch', // la suite du trajet, après le lieu de départ
       changes: '2 changements · 2,1 kg CO₂e',
-      comparison: 'contre 41 kg en voiture'
+      comparison: 'contre 47 kg en voiture'
     },
 
     // Votre journée type : heure, étape, précision.

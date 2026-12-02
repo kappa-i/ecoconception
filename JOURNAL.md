@@ -2,6 +2,98 @@
 
 > Ce qui a été codé, et pourquoi. Voir aussi [le concept](CONCEPT.md) · [le design](DESIGN.md).
 
+## 02.12.2026 — Nouvelles images (maquettes Figma v2)
+
+Branche `images-figma`. Les photos des maquettes v2 remplacent les anciennes photos en duotone : hero de l'accueil, cartes *Ce week-end*, hero de la fiche activité, et une photo par étape du questionnaire.
+
+### Où va chaque image
+
+| Fichier exporté de Figma | Devient | Utilisé pour |
+|---|---|---|
+| `MontageTrait.jpg` | `hero-accueil.jpg` | Hero de l'accueil |
+| `PetiteMontageTrait.jpg` | `hero-glacier.jpg` | Hero de la fiche *Glacier de Morteratsch* |
+| `bateauSuisse.jpg` | `carte-weggis.jpg` | Carte *Balade autour de Weggis* |
+| `montagneVert.jpg` | `carte-morteratsch.jpg` | Carte *Glacier de Morteratsch* |
+| `avalanche.jpg` | `carte-eiger.jpg` | Carte *Sentier de l'Eiger* |
+| `fourchette.jpg` | `questionnaire-depart.webp` | Questionnaire, étape 1 |
+| `indication.jpg` | `questionnaire-destination.webp` | Étape 2 |
+| `porteCabine.jpg` | `questionnaire-duree.webp` | Étape 3 |
+| `hotel.jpg` | `questionnaire-hebergement.webp` | Étape 4 |
+| `argent.jpg` | `questionnaire-budget.webp` | Étape 5 |
+| `lacBateauSuisse.jpg` | `questionnaire-avec-qui.webp` | Étape 6 |
+| Photo du village sous la neige | `questionnaire-envies.webp` | Étape 7 |
+
+Les fichiers sont renommés d'après leur usage, en minuscules avec des tirets, comme le reste du projet.
+
+### Ce qui a été fait
+
+- **Heros** : l'export Figma avait des marges blanches à gauche et à droite. Elles sont coupées (1292 → 1198 px de large pour l'accueil). Le **trait blanc sur le relief fait partie de la photo** : pas de SVG ni de calque en plus.
+- **Questionnaire** : chaque étape a maintenant sa photo, donnée par un champ `poster` dans `app/data/questionnaire.js`. La photo remplit toute la colonne de gauche (`object-fit: cover`). La photo de l'étape 7 (735 × 972 px) est recadrée au même format que les autres, 380 × 720 px.
+- **Carte *Sentier de l'Eiger*** : la bande du bas de la photo (18 px), où se trouvait un filigrane, est coupée. La photo fait 352 × 246 px.
+- **Nouvelle section « Voyager léger »** en bas de l'accueil (maquette *01 Accueil*) : six chiffres clés en grand, avec leur légende. Le contenu est dans `keyFigures` (`app/data/home.js`), le bloc `.key-figure` dans `index.vue` (composant Figma `KeyFigure`). Même grille que *Par envie* : 3 colonnes, puis 2, puis 1.
+- **Anciennes photos supprimées** : `hero-eiger.jpg`, `weggis.jpg`, `morteratsch.jpg`, `eiger-sentier.jpg` et `affiche-alpinism.webp` ne sont plus utilisées.
+- **Fichiers `…:Zone.Identifier` supprimés** : des marqueurs créés par Windows au téléchargement, inutiles au site.
+
+### Fichiers
+
+| Fichier | Changement |
+|---|---|
+| `app/components/HomeHero.vue` | Nouvelle photo, tailles demandées limitées à 1024 px |
+| `app/components/ActivityCard.vue` | `densities="x1"` (voir plus bas), crédit photo facultatif sur le coin de la photo |
+| `app/data/home.js` | Photos des trois cartes, et les six chiffres de « Voyager léger » (`keyFigures`) |
+| `app/pages/index.vue` | Section « Voyager léger » |
+| `app/data/activites.js` · `app/pages/activites/[slug].vue` | Photo du hero de la fiche |
+| `app/data/questionnaire.js` | Champ `poster` sur chaque étape |
+| `app/components/QuestionnaireModal.vue` | Affiche la photo de l'étape en cours |
+| `app/assets/css/main.css` | Variable `--color-poster-sky` retirée (c'était le fond de l'ancienne affiche) |
+| `public/images/` | 12 nouvelles images, 5 anciennes retirées |
+
+### 🌱 Choix d'écoconception chiffrés
+
+| Image | Avant | Après |
+|---|---|---|
+| Hero de l'accueil, ordinateur | 116,0 Ko | **24,7 Ko** (−79 %) |
+| Hero de l'accueil, téléphone | 20,3 Ko | **14,0 Ko** |
+| Hero de la fiche, ordinateur | 65,1 Ko | 67,5 Ko |
+| Hero de la fiche, téléphone | 33,9 Ko | 34,7 Ko |
+| Les 3 cartes de l'accueil | 29,5 Ko | ⚠️ **65,2 Ko** (+36 Ko) |
+| Photos du questionnaire, ordinateur | 34,0 Ko (1 affiche) | ⚠️ **248,5 Ko** (7 photos) |
+| Photos du questionnaire, téléphone | 0 Ko | 0 Ko |
+
+Poids des fichiers générés, en WebP.
+
+- **Le hero de l'accueil est 4 à 5 fois plus léger.** La nouvelle photo a un grand ciel uni, qui se compresse très bien. La plus grande taille servie passe aussi de 1536 à 1024 px, parce que le fichier source ne fait que 1198 px : demander plus grand reviendrait à agrandir l'image pour rien.
+- **Les cartes sont plus lourdes** (+36 Ko pour les trois). Les anciennes photos étaient en duotone, donc presque sans couleurs ; les nouvelles sont en couleurs et très détaillées (glace, rochers). Elles restent en `loading="lazy"` : elles ne sont téléchargées qu'en descendant dans la page.
+- **Bilan pour l'accueil** : −91 Ko au chargement, et −55 Ko si on descend jusqu'aux cartes.
+- **« Voyager léger » ne coûte presque rien** : du texte seul, sans image ni JavaScript. Le HTML de l'accueil passe de 82,6 à 85,1 Ko, soit **+0,6 Ko** une fois compressé. Aucune requête en plus.
+- ⚠️ **Le questionnaire coûte plus cher : c'est le vrai recul de cette mise à jour.** Avant, une seule affiche de 34 Ko servait aux 7 étapes. Maintenant, un questionnaire complet sur ordinateur télécharge 7 photos, soit **248,5 Ko et 6 requêtes de plus** qu'avant. **Décision (02.12) : on garde une photo par étape**, comme dans la maquette, le surpoids étant jugé acceptable. Ce qui limite le coût :
+  - une photo n'est téléchargée que quand son étape s'affiche (pas les 7 à l'ouverture) ;
+  - si on revient en arrière, elle est déjà en cache ;
+  - sur téléphone, la colonne photo est masquée et `loading="lazy"` empêche tout téléchargement : **0 Ko**, comme avant ;
+  - les photos sont en WebP à leur taille d'affichage (380 × 720 px) : 25 à 54 Ko chacune, contre 213 à 425 Ko pour les JPEG exportés.
+- **Affiches converties une fois pour toutes** avec `sharp` (déjà présent dans le projet, il vient avec Nuxt Image) : le pop-up n'existe que dans le navigateur, donc Nuxt Image ne peut pas les convertir pendant `nuxt generate`.
+- **`densities="x1"` sur les cartes** : les photos sources font 352 px de large, exactement la taille d'une carte. Une version « double » pour les écrans haute densité serait la même image : on évite de générer 9 fichiers en double.
+- **Dépôt plus léger** : les 11 premiers exports Figma pesaient 3,35 Mo. Après recadrage et conversion, les images du projet pèsent environ 0,8 Mo.
+
+### ♿ Accessibilité
+
+- Toutes ces photos sont décoratives : `alt=""`, et la colonne photo du questionnaire est cachée aux lecteurs d'écran (`aria-hidden`).
+- Le crédit photo de la carte est du vrai texte (lisible par un lecteur d'écran, net à toutes les tailles), en blanc sur fond noir plein : contraste AA quelle que soit la photo.
+- Le texte du hero reste lisible sur la nouvelle photo grâce au voile sombre en CSS, qui n'a pas changé.
+- Aucun changement dans la structure HTML, les titres ou le clavier.
+
+### ⚠️ Écarts avec la maquette et points ouverts
+
+- ⚠️ **Crédits photo du pied de page : à faire.** Ils citent encore les auteurs des anciennes photos (Markus Spiske, Pimlico27), qui ne sont plus sur le site. Les sources et les licences des nouvelles photos doivent être indiquées, mais on ne les a pas encore.
+- **Crédit de la carte *Sentier de l'Eiger*** : la photo portait un filigrane (« © www.randos-passion… »), coupé au recadrage. Le crédit est maintenant écrit en texte sur le coin de la photo (« © randos-passion »), grâce à un champ `credit` facultatif dans `ActivityCard`. ⚠️ Le filigrane était tronqué au bord de l'image : le nom exact du site est à confirmer. La photo reste protégée par le droit d'auteur : un crédit ne vaut pas une autorisation.
+- **Chiffres de « Voyager léger »** : repris tels quels de la maquette, pas encore vérifiés auprès des sources citées (CFF, OFS, ARE, HTTP Archive).
+- **CO₂ en voiture : 47 kg partout.** La maquette donnait 47 kg dans « Voyager léger » et 41 kg sur la fiche du glacier. La fiche est alignée sur 47 kg. **Ces deux valeurs (2,1 kg en train, 47 kg en voiture) sont fictives** : elles viennent de la maquette, et on n'a pas trouvé de valeur officielle pour ce trajet. Décision du 02.12 : on les garde comme données d'exemple, comme le reste du contenu.
+- **Légende du chiffre 2,6 Mo corrigée.** La maquette disait « Ici : des icônes », ce qui n'est plus vrai depuis que le site a des photos. Nouvelle phrase : « Cet accueil : environ 0,2 Mo à l'ouverture ». Le chiffre est calculé sur le site généré (gzip) : HTML 25,4 Ko + CSS 1,3 Ko + JavaScript 109,8 Ko + polices 43,6 Ko + photo du hero 24,7 Ko = **205 Ko** sur ordinateur (194 Ko sur téléphone, 270 Ko en descendant jusqu'aux trois cartes). C'est environ 13 fois moins que la page moyenne citée. ⚠️ À recalculer si l'accueil change, et à confirmer par une mesure dans le navigateur.
+- **Le signe « ₂ » de CO₂** n'est pas dans nos fichiers de police (réduits aux caractères français) : il est affiché avec la police du système. Ça se voit peu, mais le dessin du chiffre est un peu différent.
+- **« À combiner avec »** sur la fiche : la maquette a des en-têtes *Canton* et *Détails* et n'affiche que le canton ; le code affiche encore « Grisons · Engadine ».
+- **Netteté** : les heros font 1198 px de large et les cartes 352 px. Sur un très grand écran ou un écran haute densité, ils sont un peu moins nets. C'est un choix de poids.
+- Vérifié en capture d'écran à 1280 px (accueil, fiche, étapes 1, 2, 4 et 7 du questionnaire, « Voyager léger ») et à 390 px (« Voyager léger »). `npm run generate` passe sans erreur.
+
 ## 02.12.2026 — Page activité
 
 Branche `9-page-activité`. Codée à partir de l'écran *Parcours — 10* (page activité) de Figma. C'est la dernière étape du parcours : accueil → questionnaire → résultats → **activité**.

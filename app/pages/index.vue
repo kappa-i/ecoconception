@@ -1,6 +1,6 @@
 <!-- Accueil — maquette Figma « Accueil — complète ». -->
 <script setup>
-import { activities, cantons, envies, events } from '~/data/home'
+import { activities, cantons, envies, events, keyFigures } from '~/data/home'
 
 // --- Explorer la Suisse : la carte et la liste des cantons ---
 // Le canton survolé sur la carte (null quand la souris en sort).
@@ -215,6 +215,24 @@ function closeQuestionnaire () {
           </ul>
         </div>
       </section>
+
+      <!-- Voyager léger : fond blanc. Six chiffres en grand, du texte seul : aucune image. -->
+      <section class="section section--figures" aria-labelledby="figures-title">
+        <div class="section__inner">
+          <SectionHeading id="figures-title" kicker="Notre approche" title="Voyager léger">
+            <p class="figures-help t-body-small">
+              Des chiffres pour choisir le train.<br>Sources : CFF, OFS, ARE, HTTP Archive.
+            </p>
+          </SectionHeading>
+          <!-- KeyFigure : un chiffre en grand, sa légende dessous, un filet au-dessus. -->
+          <ul class="figures">
+            <li v-for="figure in keyFigures" :key="figure.value" class="key-figure">
+              <p class="t-h2">{{ figure.value }}</p>
+              <p class="key-figure__text t-body-small">{{ figure.text }}</p>
+            </li>
+          </ul>
+        </div>
+      </section>
     </main>
 
     <SiteFooter />
@@ -367,8 +385,38 @@ function closeQuestionnaire () {
   max-width: 720px;
 }
 
+/* Voyager léger : même grille que « Par envie » (3 colonnes, puis 2, puis 1). */
+.section--figures .section__inner > :first-child {
+  margin-bottom: var(--spacing-2xl);
+}
+
+.figures-help {
+  color: var(--color-text-meta);
+  text-align: right;
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 40px var(--spacing-lg);
+}
+
+/* KeyFigure */
+.key-figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2xs);
+  padding-top: var(--spacing-md);
+  border-top: 1px solid var(--color-border-rule);
+}
+
+.key-figure__text {
+  color: var(--color-text-meta);
+}
+
 @media (max-width: 900px) {
   .envie-grid,
+  .figures,
   .cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -388,11 +436,13 @@ function closeQuestionnaire () {
 
 @media (max-width: 600px) {
   .envie-grid,
+  .figures,
   .cards {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .envie-help {
+  .envie-help,
+  .figures-help {
     text-align: left;
   }
 }

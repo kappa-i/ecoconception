@@ -1,6 +1,6 @@
 <!--
   Questionnaire : le pop-up en 7 étapes (cœur du concept, voir CONCEPT.md).
-  - Affiche à gauche (la même pour toutes les étapes, chargée une seule fois),
+  - Photo à gauche (une par étape, chargée seulement quand l'étape s'affiche),
     panneau à droite : progression + Fermer, question, réponses, Retour / Suivant.
   - Les réponses restent dans le navigateur pendant tout le questionnaire :
     aucune requête entre les étapes, une seule à la fin (la page résultats).
@@ -206,17 +206,19 @@ function closeQuestionnaire () {
     @close="emit('close')"
   >
     <!--
-      Affiche : décorative, chargée seulement à l'ouverture du pop-up (34 Ko en WebP).
-      Simple <img> et pas <NuxtImg> : le pop-up n'existe que dans le navigateur, donc Nuxt Image
-      ne verrait pas l'image pendant `nuxt generate`. Le WebP a été converti une fois pour toutes.
-      loading="lazy" : sur mobile l'affiche est masquée (display: none), le navigateur ne la télécharge pas.
+      Photo de l'étape : décorative, une par question (champ `poster` de questionnaire.js).
+      - Le navigateur ne télécharge que la photo de l'étape affichée (25 à 54 Ko en WebP),
+        pas les 6 d'un coup. Si on revient en arrière, elle est déjà en cache.
+      - Simple <img> et pas <NuxtImg> : le pop-up n'existe que dans le navigateur, donc Nuxt Image
+        ne verrait pas les images pendant `nuxt generate`. Les WebP ont été convertis une fois pour toutes.
+      - loading="lazy" : sur mobile la photo est masquée (display: none), le navigateur ne la télécharge pas.
     -->
     <div class="questionnaire__poster" aria-hidden="true">
       <img
         class="questionnaire__poster-image"
-        src="/images/affiche-alpinism.webp"
-        width="524"
-        height="746"
+        :src="currentStep.poster"
+        width="380"
+        height="720"
         loading="lazy"
         alt=""
       >
@@ -327,15 +329,16 @@ function closeQuestionnaire () {
 .questionnaire__poster {
   position: relative;
   flex: 0 0 380px;
-  background: var(--color-poster-sky);
+  background: var(--color-bg-muted); /* visible pendant le chargement de la photo */
 }
 
+/* La photo remplit toute la colonne : object-fit: cover la recadre sans la déformer. */
 .questionnaire__poster-image {
   position: absolute;
-  bottom: 0;
-  left: 0;
+  inset: 0;
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: cover;
 }
 
 .questionnaire__panel {

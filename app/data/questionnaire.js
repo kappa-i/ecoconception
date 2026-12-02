@@ -2,24 +2,28 @@
 // - label    : texte du compteur « 03 / 07 — Durée du séjour »
 // - question : titre de l'étape
 // - help     : petite phrase grise sous le titre
+// - poster   : la photo affichée à gauche du pop-up (WebP de 380 × 720 px dans public/images/)
 // - options  : réponses proposées (étapes 3 à 7). `meta` = colonne d'infos à droite,
 //              le \n fait un retour à la ligne.
 
 export const questionnaireSteps = [
   {
     id: 'depart',
+    poster: '/images/questionnaire-depart.webp',
     label: 'Lieu de départ',
     question: 'D’où partez-vous ?',
     help: 'On calcule les trajets en train depuis ce lieu.'
   },
   {
     id: 'destination',
+    poster: '/images/questionnaire-destination.webp',
     label: 'Destination',
     question: 'Où aimeriez-vous aller ?',
     help: 'Un ou plusieurs cantons. Les activités et hébergements proposés seront dans cette région.'
   },
   {
     id: 'duree',
+    poster: '/images/questionnaire-duree.webp',
     label: 'Durée du séjour',
     question: 'Combien de temps ?',
     help: 'Une journée suffit souvent : pas besoin d’aller loin.',
@@ -31,6 +35,7 @@ export const questionnaireSteps = [
   },
   {
     id: 'hebergement',
+    poster: '/images/questionnaire-hebergement.webp',
     label: 'Hébergement',
     question: 'Besoin d’un hébergement ?',
     help: 'Si non, on n’affiche aucune offre d’hôtel : la page reste plus légère.',
@@ -41,6 +46,7 @@ export const questionnaireSteps = [
   },
   {
     id: 'budget',
+    poster: '/images/questionnaire-budget.webp',
     label: 'Budget',
     question: 'Quel budget ?',
     help: 'Par personne, transport compris.',
@@ -52,6 +58,7 @@ export const questionnaireSteps = [
   },
   {
     id: 'avecQui',
+    poster: '/images/questionnaire-avec-qui.webp',
     label: 'Avec qui',
     question: 'Avec qui partez-vous ?',
     help: 'Pour proposer des activités adaptées.',
@@ -64,6 +71,7 @@ export const questionnaireSteps = [
   },
   {
     id: 'envies',
+    poster: '/images/questionnaire-envies.webp',
     label: 'Envies',
     question: 'Qu’avez-vous envie de faire ?',
     help: 'Facultatif · plusieurs choix possibles.',
