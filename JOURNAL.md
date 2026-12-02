@@ -2,6 +2,102 @@
 
 > Ce qui a été codé, et pourquoi. Voir aussi [le concept](CONCEPT.md) · [le design](DESIGN.md).
 
+## 02.12.2026 — État des lieux du code et corrections
+
+Photo du projet après les fusions de la PR #7 (page résultats, le 01.12) et de la PR #8 (polices, le 02.12) : ce qui existe et ce que ça pèse. La relecture a fait ressortir six petits défauts, corrigés dans la foulée (voir « Corrections » plus bas).
+
+### Les pages
+
+| Adresse | Fichier | Contenu |
+|---|---|---|
+| `/` | `app/pages/index.vue` | Accueil : hero, *Par envie*, *Ce week-end*, *Explorer la Suisse*, *Agenda*, pied de page. |
+| `/?questionnaire` | `app/components/QuestionnaireModal.vue` | Le questionnaire en 7 étapes. Ce n'est pas une page : c'est un pop-up ouvert sur l'accueil. |
+| `/resultats` | `app/pages/resultats.vue` | Résultats : liste d'activités, et *Où dormir* si on a demandé un hébergement. |
+
+`app/app.vue` ne contient que `<NuxtPage />` (la page en cours) et `<NuxtRouteAnnouncer />`, qui annonce le changement de page aux lecteurs d'écran.
+
+### Le parcours d'un visiteur
+
+1. **Accueil** : il tape son lieu de départ, clique sur une envie ou sur un canton.
+2. **Questionnaire** : l'adresse reçoit `?questionnaire` et le pop-up s'ouvre. Les réponses restent dans le navigateur, sans requête entre les étapes.
+3. **Fin du questionnaire** : les réponses sont enregistrées dans `localStorage`, puis on arrive sur `/resultats`.
+4. **Résultats** : la page relit les réponses. L'onglet *Organiser mon séjour* apparaît dans le menu et permet d'y revenir.
+
+### Les composants (17)
+
+| Groupe | Composants |
+|---|---|
+| Structure du site | `SiteHeader`, `SiteFooter`, `BrandMark`, `LogoMark` |
+| Accueil | `HomeHero`, `SectionHeading`, `EnvieLink`, `ActivityCard`, `CantonMap`, `InfoRow`, `TextLink` |
+| Questionnaire | `QuestionnaireModal`, `QuestionnaireProgress`, `QuestionnaireStepDepart`, `QuestionnaireStepDestination`, `QuestionnaireChoices`, `QuestionnaireAnswer` |
+
+Seuls les composants de structure et `TextLink` servent sur les deux pages. Les lignes de la page résultats (`ActivityListRow`, `HotelRow`) ne sont pas encore des composants : elles sont écrites dans `resultats.vue`.
+
+### Les données et les fichiers statiques
+
+| Fichier | Contenu |
+|---|---|
+| `app/data/home.js` | Envies, activités, agenda et noms des 26 cantons de l'accueil |
+| `app/data/questionnaire.js` | Questions, aides et réponses des 7 étapes |
+| `app/data/gares.js` | 19 gares avec leurs coordonnées |
+| `app/data/resultats.js` | 7 activités et 3 hôtels |
+| `app/assets/css/main.css` | Variables du design system et les trois `@font-face` (5,0 Ko) |
+| `app/assets/cantons.svg` | Carte des cantons (41,8 Ko), utilisée par l'accueil et par le questionnaire |
+| `public/images/` | 4 photos JPEG sources (395 Ko) et l'affiche du questionnaire en WebP (34 Ko) |
+| `public/fonts/` | 3 polices `woff2` (43,6 Ko) |
+
+Toutes les données sont **fictives** et écrites dans le code : il n'y a ni base de données ni API.
+
+### 🌱 Ce que pèse le site
+
+Mesuré sur le site généré (`npm run generate`, sans erreur) : **62 fichiers, 1,58 Mo** en tout. Un visiteur n'en télécharge qu'une petite partie.
+
+| Première visite | Accueil (ordinateur) | Résultats |
+|---|---|---|
+| HTML | 78,1 Ko (23,8 Ko compressé) | 18,8 Ko (4,0 Ko compressé) |
+| CSS | 3,0 Ko (1,1 Ko compressé) | 3,0 Ko (1,1 Ko compressé) |
+| JavaScript, 5 fichiers | 277,7 Ko (106,1 Ko compressé) | 216,9 Ko (82,4 Ko compressé) |
+| Polices, jusqu'à 3 fichiers | 43,6 Ko | 43,6 Ko |
+| Images au chargement | 1 photo : 116,0 Ko | **0** |
+| **Total transféré** | **≈ 291 Ko** | **≈ 131 Ko** |
+| **Requêtes** | **≈ 12** | **≈ 11** |
+
+- **Sur téléphone**, la photo du hero pèse entre 20,3 et 28,9 Ko au lieu de 116 Ko : l'accueil descend à environ **200 Ko**.
+- Les 3 photos des cartes de l'accueil (8 à 11 Ko chacune) ne sont chargées qu'en descendant dans la page.
+- **Le JavaScript est le poste le plus lourd** : 82 Ko compressés sur la page résultats, soit **63 %** du poids de la page, alors qu'elle ne s'en sert que pour relire deux valeurs dans `localStorage`. C'est le code de Vue et de Nuxt, chargé sur chaque page.
+- Le HTML de l'accueil est lourd (78 Ko) parce qu'il contient la carte des cantons en SVG (42 Ko).
+- Les photos JPEG d'origine sont copiées sur le serveur (395 Ko) mais aucune page ne les appelle : les visiteurs ne reçoivent que les versions WebP.
+
+⚠️ Ces chiffres sont **calculés à partir des fichiers générés** (compression gzip), pas mesurés dans un navigateur. Ils ne remplacent pas la mesure EcoIndex, qui reste à faire.
+
+### ♿ Accessibilité
+
+- Un seul `<h1>` sur chaque page (vérifié dans le HTML généré).
+- Langue de la page déclarée (`lang="fr"` dans `nuxt.config.js`).
+
+### 🔧 Corrections
+
+| Fichier | Problème | Correction |
+|---|---|---|
+| `app/components/SiteHeader.vue` | L'onglet *Activités* était marqué « page en cours » à la main (`active: true`). Un lecteur d'écran l'annonçait donc comme la page actuelle sur **toutes** les pages, même l'accueil. | Le marquage à la main est retiré. Nuxt ajoute tout seul `aria-current="page"` et la classe `router-link-exact-active` sur le lien de la vraie page. Les onglets sont estompés (65 %), sauf celui de la page en cours, qui est rouge. |
+| `app/components/SiteHeader.vue` · `HomeHero.vue` · `resultats.vue` | Le bouton *Organiser mon séjour* de l'en-tête (option `showCta`) était désactivé sur les deux pages : il n'était affiché nulle part. | Option et lien supprimés. Rien ne change à l'écran. Le questionnaire s'ouvre toujours par le hero, les envies, la carte et *Modifier mes choix*. |
+| `app/components/SiteHeader.vue` | Une espace manquait entre deux attributs (`:inverse="inverse"class=…`) et un commentaire était sur la mauvaise ligne. | Espace ajoutée, et un commentaire explique l'option `inverse`. |
+| `app/components/QuestionnaireModal.vue` | Les deux lignes `localStorage.setItem(…)` se terminaient par une virgule. En JavaScript, la virgule enchaîne plusieurs instructions en une seule : le code marchait, mais il était trompeur à lire. | Une instruction par ligne, avec un commentaire qui explique pourquoi on enregistre les réponses. |
+| `app/assets/hero-trace.svg` | Fichier de 60 Ko qui n'était plus utilisé par aucune page. | Supprimé. Il n'était pas envoyé aux visiteurs : c'est du rangement, sans effet sur l'éco-score. |
+| `app/components/EnvieLink.vue` | Sur l'accueil, les six liens *Par envie* étaient annoncés comme « page en cours » aux lecteurs d'écran. Leur adresse (`/?questionnaire&envie=nature`) pointe vers l'accueil, et Nuxt ne regarde pas ce qui suit le `?` pour décider si un lien mène à la page en cours. | L'adresse ne change pas : `questionnaire` ouvre le pop-up et `envie` coche l'envie à l'avance. On ajoute `aria-current-value="false"` sur le `<NuxtLink>`, pour qu'il n'annonce plus ces liens comme la page en cours. |
+
+- **Écoconception** : aucun effet mesurable sur le poids des pages (du code mort en moins).
+- **Accessibilité** : vérifié dans le HTML généré. L'onglet *Activités* n'est plus annoncé comme page en cours, ni sur l'accueil ni sur les résultats. Sur l'accueil, seul le logo (qui mène bien à l'accueil) garde cette annonce : les liens *Par envie* ne l'ont plus.
+- **Écart avec la maquette** : sur l'accueil, les trois onglets sont maintenant estompés. Avant, *Activités* était plus clair que les autres.
+- `npm run generate` passe sans erreur (35 routes). Rendu à contrôler dans le navigateur, en ordinateur et en mobile.
+
+### Reste à faire
+
+- [ ] Page activité (`/activites/…`), branche `9-page-activité`
+- [ ] Pages encore en 404 : activités, régions, recherche, agenda, pages du pied de page, autres langues (liste dans `nitro.prerender.ignore`)
+- [ ] Relier les résultats aux réponses du questionnaire
+- [ ] Mesurer les deux pages avec EcoIndex, avant et après les polices
+
 ## 02.12.2026 — Polices dans le projet
 
 Avant, aucune police n'était chargée : on ne voyait Venus+ Carrare et Frutiger que si elles étaient installées sur l'ordinateur. Les visiteurs voyaient Segoe UI, Helvetica ou Arial.
@@ -44,11 +140,12 @@ Avant, aucune police n'était chargée : on ne voyait Venus+ Carrare et Frutiger
 
 ## 01.12.2026 — Page résultats (« Organiser mon séjour »)
 
-Codée à partir de l'écran *Parcours — 09b* (résultats en vue liste) de Figma.
+Codée à partir de l'écran *Parcours — 09b* (résultats en vue liste) de Figma. Branche `6-correction-minimes`, fusionnée dans `main` le 01.12 (PR #7), avec les corrections pour tablette de l'entrée suivante.
 
 ### Comment ça marche
 
 - **Arrivée sur la page** : à la fin du questionnaire, les réponses sont enregistrées dans le navigateur (`localStorage`), puis on arrive sur `/resultats`.
+- **Deux valeurs enregistrées** : `questionnaireDone` (« oui », pour afficher l'onglet) et `questionnaireAnswers` (toutes les réponses). Les réponses sont aussi dans l'adresse, mais la page ne lit que `localStorage`.
 - **Onglet « Organiser mon séjour »** : il n'apparaît dans le menu qu'une fois le questionnaire terminé, et ramène à cette page. Il est rouge quand on est sur la page.
 - **« Modifier mes choix »** rouvre le questionnaire sur l'accueil.
 - **Section « Où dormir »** : elle n'est ajoutée à la page que si on a répondu « Oui » à l'hébergement.
@@ -61,12 +158,17 @@ Codée à partir de l'écran *Parcours — 09b* (résultats en vue liste) de Fig
 | `app/pages/resultats.vue` | La page. Tout y est écrit pour l'instant, en deux blocs qui portent le nom des composants Figma (`.activity-row` = `ActivityListRow`, `.hotel-row` = `HotelRow`) pour pouvoir les sortir en composants plus tard. |
 | `app/data/resultats.js` | Les 7 activités et les 3 hôtels de la maquette (données fictives). |
 | `app/components/SiteHeader.vue` | Onglet affiché après le questionnaire, option `inverse`, onglet de la page en cours en rouge. |
+| `app/components/SiteHeader.vue` (mobile) | Le texte du menu déroulant est forcé en blanc : son fond est noir, et avec l'en-tête en noir il serait devenu illisible. |
 | `app/components/QuestionnaireModal.vue` | Enregistre les réponses dans `localStorage` à la fin du questionnaire. |
+| `nuxt.config.js` | `/resultats` retiré de `nitro.prerender.ignore` : la page existe, elle est maintenant générée. |
+| `app/components/HomeHero.vue` | Retouche du champ *lieu de départ* : interligne de 1,1 à 1,4 et marge sous le texte de 10 à 5 px, pour que les lettres ne soient plus coupées. |
 
 ### 🌱 Choix d'écoconception
 
 - **Aucune image au chargement de la page.** Les vignettes sont cachées et en `loading="lazy"` : le navigateur ne les télécharge que si on survole une ligne. Sur téléphone (pas de survol), elles ne sont jamais téléchargées.
-- **Vignettes très légères** : 120 × 80 px en WebP, entre **1,3 et 1,9 Ko** chacune.
+- **Vignettes très légères** : 120 × 80 px en WebP, entre **1,3 et 1,9 Ko** chacune. Sur un écran à haute densité, le navigateur prend la version 240 × 160 px : **3,9 à 5,7 Ko**.
+- **Seulement 3 vignettes** : 3 activités sur 7 ont une photo. Au pire, la page charge donc 3 images, soit moins de 16 Ko.
+- **Poids de la première visite** : environ **131 Ko** en 11 requêtes, sans aucune image (détail dans l'entrée « État des lieux du code »).
 - **Le survol est fait en CSS**, sans JavaScript.
 - **Liste typographique** plutôt qu'une grille de photos : la page HTML pèse **19 Ko** (avant compression).
 - **Hôtels** : liste de texte, sans photo ni widget de réservation, avec un lien vers le site de l'hôtel. Si on n'a pas demandé d'hébergement, ils ne sont pas dans la page du tout.
@@ -81,7 +183,8 @@ Codée à partir de l'écran *Parcours — 09b* (résultats en vue liste) de Fig
 
 ### ⚠️ Écarts avec la maquette et points ouverts
 
-- **Données en dur** : le titre « 12 activités pour votre week-end » et la liste ne dépendent pas encore des réponses.
+- **Données en dur** : le titre « 12 activités pour votre week-end » et la liste ne dépendent pas encore des réponses. Le titre annonce 12 activités alors que la liste en contient 7.
+- **Sans questionnaire** : si on ouvre `/resultats` directement (lien partagé, autre navigateur), la page s'affiche quand même, sans la section *Où dormir*.
 - **« Carte » et « Programme »** sont affichés mais ne sont pas des liens : ces vues n'existent pas.
 - **Liens des hôtels** : `#` en attendant les vraies adresses.
 - **En-tête** : la maquette le montre sur une seule ligne, avec « Organiser mon séjour » à côté de la langue. On a gardé la mise en page actuelle de `SiteHeader`.
@@ -90,7 +193,7 @@ Codée à partir de l'écran *Parcours — 09b* (résultats en vue liste) de Fig
 
 ## 01.12.2026 — Questionnaire : affichage sur tablette
 
-Branche `questionnaire-tablette`.
+Branche `questionnaire-tablette`. Fusionné dans `main` le 01.12 avec la PR #7 (commit « modif minime »).
 
 ### Le problème
 
@@ -215,7 +318,7 @@ Branche `questionnaire`. Codé à partir de la rangée *Parcours — 02 à 08* d
 
 ### À faire ensuite
 
-- [ ] Page résultats, qui lit les réponses dans l'adresse (et n'affiche *Où dormir* que si `hebergement=oui`)
+- [x] Page résultats, qui n'affiche *Où dormir* que si `hebergement=oui` *(faite le 01.12 : elle lit les réponses dans `localStorage` et pas dans l'adresse, voir l'entrée « Page résultats »)*
 - [ ] Tester le questionnaire avec un lecteur d'écran (NVDA ou VoiceOver)
 
 ## 26.11.2026 — Page d'accueil
@@ -266,7 +369,7 @@ Les sections alternent les fonds (blanc, `bg/muted`, blanc, ink), comme dans DES
 
 ### ⚠️ Écarts avec la maquette et points ouverts
 
-- **Trait blanc du hero** (calque `Vector 3`) : retiré à la demande. Le fichier `app/assets/hero-trace.svg` est gardé mais pas utilisé.
+- **Trait blanc du hero** (calque `Vector 3`) : retiré à la demande. Le fichier `app/assets/hero-trace.svg` est gardé mais pas utilisé *(supprimé le 02.12)*.
 - **Carte des cantons** : aucun canton n'est sélectionné au chargement, comme le dit la description du composant CantonInfo. La maquette montre Vaud en exemple.
 - **« Tout l'agenda »** est souligné comme les autres liens (l'instance Figma avait perdu son soulignement).
 - **Rendu des titres** : la police système (Segoe UI sous Windows) remplace Inter, la police de secours des maquettes. Le rendu est donc un peu différent.
@@ -278,6 +381,6 @@ Les sections alternent les fonds (blanc, `bg/muted`, blanc, ink), comme dans DES
 ### À faire ensuite
 
 - [x] Questionnaire (pop-up, 7 étapes), qui lit `depart`, `etape` et `envie` dans l'URL *(voir l'entrée « Questionnaire »)*
-- [ ] Pages résultats et activité
+- [ ] Pages résultats et activité *(résultats : faite le 01.12 · activité : à faire)*
 - [ ] Vraies données (activités, cantons, agenda)
 - [ ] Mesurer la page (EcoIndex, poids, requêtes) pour le compteur du pied de page

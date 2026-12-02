@@ -37,7 +37,7 @@ const showHotels = computed(() => {
 
 <template>
   <div class="resultats">
-    <SiteHeader :inverse="false" :show-cta="false" class="resultats__header" />
+    <SiteHeader :inverse="false" class="resultats__header" />
 
     <main>
       <section class="section" aria-labelledby="resultats-title">
