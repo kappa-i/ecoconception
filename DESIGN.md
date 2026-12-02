@@ -48,6 +48,7 @@ Couleurs tirées du FigJam : la palette *Switzerland color code*, plus les palet
 |---|---|---|
 | `red/alps` | `#E22424` | Swiss Alps |
 | `red/swiss` | `#D62B1F` | Swiss Red |
+| `red/swiss-soft` | `#B8564F` | Rouge moins saturé, pour le survol des réponses du questionnaire (4,7:1 sur blanc) |
 | `red/flag` | `#A32A2E` | Switzerland color code |
 | `yellow/sun-valley` | `#F2D079` | Sun Valley |
 | `blue/sky` | `#A4C5F3` | Switzerland color code |
@@ -93,7 +94,7 @@ Avancement :
   - rayons (0 → 24) ;
   - 11 styles de texte, avec la famille de police liée aux variables `font/heading` et `font/body`.
 - [x] **Composants** (page *Composants*), adaptés à la direction éditoriale :
-  - `Button` : **Primary** (bouton plein noir à angles droits, rouge au survol : Suivant, Commencer, Voir les activités), **Secondary** (bouton contour : Retour), **Link** (lien texte souligné : Voir, Modifier mes réponses…) et **Back** (lien texte gris : Fermer, Peu importe…), avec les états Default, Hover et Disabled. **Aucune flèche décorative** ;
+  - `Button` : **deux niveaux**, classes `.button--primary` et `.button--secondary` de `main.css`. **Primary** = bouton rempli pour l'action importante (Commencer, Suivant, Voir les activités), noir, ou blanc sur photo. **Secondary** = pilule à contour sans fond pour les autres actions (Retour, Surprenez-moi, Modifier mes choix, Toutes les activités, Tout l'agenda…). **Même survol pour tous** : fond rouge suisse, texte blanc. Les liens « Fermer » restent des liens texte gris. **Aucune flèche décorative** ;
   - `Answer` : la réponse du questionnaire en grande liste typographique, avec une colonne méta à droite. Elle est gris clair par défaut, gris moyen au survol et noire quand elle est sélectionnée ;
   - `Progress` : 7 segments fins avec le compteur « 02 / 07 — étape ». Si l'étape hébergement est sautée, le compteur passe à 6 (géré en code) ;
   - `Meta` : le petit texte d'info, en Muted, Strong ou Accent. Il remplace les tags pilules.

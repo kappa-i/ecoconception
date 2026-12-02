@@ -87,7 +87,7 @@ function isStepAnswered (stepId) {
     return answers.depart.trim() !== ''
   }
   if (stepId === 'destination') {
-    return answers.cantons.length > 0 || answers.surprise
+    return answers.cantons.length > 0
   }
   if (stepId === 'duree') {
     return answers.duree !== ''
@@ -133,12 +133,8 @@ function showResults () {
     depart: answers.depart.trim()
   }
 
-  // Cantons : « GR,BE,LU », ou « surprise » si l'utilisateur a choisi « Peu importe ».
-  if (answers.surprise) {
-    query.cantons = 'surprise'
-  } else {
-    query.cantons = answers.cantons.join(',')
-  }
+  // Cantons : « GR,BE,LU ». Avec « Surprenez-moi », c'est le canton tiré au hasard.
+  query.cantons = answers.cantons.join(',')
 
   query.duree = answers.duree
 
@@ -251,7 +247,6 @@ function closeQuestionnaire () {
           v-else-if="currentStepId === 'destination'"
           v-model:cantons="answers.cantons"
           v-model:surprise="answers.surprise"
-          @next="goNext"
         />
         <QuestionnaireChoices
           v-else-if="currentStepId === 'duree'"
@@ -408,34 +403,7 @@ function closeQuestionnaire () {
   justify-content: space-between;
 }
 
-/* Boutons à angles droits, sans flèche (Button Primary / Secondary). */
-.button {
-  padding: var(--spacing-md) var(--spacing-lg);
-  border: 1px solid var(--color-text-primary);
-  border-radius: 0;
-  font-family: inherit;
-  cursor: pointer;
-}
-
-.button--secondary {
-  background: var(--color-bg-surface);
-  color: var(--color-text-primary);
-}
-
-.button--primary {
-  background: var(--color-bg-inverse);
-  color: var(--color-text-inverse);
-}
-
-.button--primary:hover:not(:disabled) {
-  border-color: var(--color-red-swiss);
-  background: var(--color-red-swiss);
-}
-
-.button:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-}
+/* Boutons Retour / Suivant : classes .button de main.css. */
 
 /* Tablette : le pop-up est plus étroit, mais l'affiche gardait ses 380 px.
    Il ne restait qu'environ 310 px pour les questions et les réponses (moins que sur mobile).

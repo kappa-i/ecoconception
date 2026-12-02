@@ -45,7 +45,7 @@ const showHotels = computed(() => {
           <!-- En-tête : nombre d'activités + retour au questionnaire -->
           <div class="results-head">
             <h1 id="resultats-title" class="t-h2">12 activités<br>pour votre week-end</h1>
-            <NuxtLink :to="{ path: '/', query: { questionnaire: null } }" class="results-head__edit t-label-button">
+            <NuxtLink :to="{ path: '/', query: { questionnaire: null } }" class="button button--secondary t-label-button">
               Modifier mes choix
             </NuxtLink>
           </div>
@@ -58,7 +58,6 @@ const showHotels = computed(() => {
               <span class="view-bar__off">Carte</span>
               <span class="view-bar__off">Programme</span>
             </p>
-            <p class="view-bar__note t-caption">Aucune image au chargement, vignette au survol</p>
           </div>
 
           <h2 class="visually-hidden">Liste des activités</h2>
@@ -67,23 +66,7 @@ const showHotels = computed(() => {
           <ul class="activity-list">
             <li v-for="activity in resultActivities" :key="activity.slug" class="activity-row">
               <div class="activity-row__main">
-                <!--
-                  Vignette : cachée (display: none) et loading="lazy", donc le navigateur
-                  ne la télécharge pas au chargement de la page. Elle n'est téléchargée
-                  que si on survole la ligne (ou si on y arrive au clavier).
-                -->
-                <NuxtImg
-                  v-if="activity.image"
-                  class="activity-row__thumb"
-                  :src="activity.image"
-                  width="120"
-                  height="80"
-                  sizes="390:120px"
-                  format="webp"
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                />
+                <ActivityIcon :name="activity.icon" class="activity-row__icon" />
                 <h3 class="activity-row__title t-h3">
                   <NuxtLink :to="`/activites/${activity.slug}`" class="activity-row__link">{{ activity.title }}</NuxtLink>
                 </h3>
@@ -147,17 +130,6 @@ const showHotels = computed(() => {
   gap: var(--spacing-lg);
 }
 
-/* Button / Secondary : contour noir, angles droits. */
-.results-head__edit {
-  padding: var(--spacing-md) var(--spacing-lg);
-  border: 1px solid var(--color-text-primary);
-  text-decoration: none;
-}
-
-.results-head__edit:hover {
-  background: var(--color-bg-inverse);
-  color: var(--color-text-inverse);
-}
 
 /* --- Choix de la vue --- */
 .view-bar {
@@ -177,8 +149,7 @@ const showHotels = computed(() => {
 }
 
 .view-bar__label,
-.view-bar__off,
-.view-bar__note {
+.view-bar__off {
   color: var(--color-text-meta);
 }
 
@@ -199,13 +170,6 @@ const showHotels = computed(() => {
   gap: var(--spacing-lg);
 }
 
-.activity-row__thumb {
-  display: none;
-  flex: none;
-  width: 120px;
-  height: 80px;
-  object-fit: cover;
-}
 
 .activity-row__link {
   text-decoration: none;
@@ -230,13 +194,8 @@ const showHotels = computed(() => {
   text-align: right;
 }
 
-/* Survol ou clavier : la vignette apparaît, les deux filets de la ligne passent en noir
+/* Survol ou clavier : les deux filets de la ligne passent en noir
    (le filet du bas est le filet du haut de la ligne suivante). */
-.activity-row:hover .activity-row__thumb,
-.activity-row:focus-within .activity-row__thumb {
-  display: block;
-}
-
 .activity-row:hover,
 .activity-row:focus-within,
 .activity-row:hover + .activity-row,
@@ -246,6 +205,17 @@ const showHotels = computed(() => {
 
 .activity-row:hover .activity-row__more {
   text-decoration: underline;
+}
+
+/* Survol ou clavier : l'icône passe en rouge (comme dans la maquette).
+   Son trait suit la couleur du texte (currentColor) : changer `color` suffit. */
+.activity-row__icon {
+  transition: color 0.15s;
+}
+
+.activity-row:hover .activity-row__icon,
+.activity-row:focus-within .activity-row__icon {
+  color: var(--color-red-swiss);
 }
 
 /* --- Où dormir / HotelRow --- */
