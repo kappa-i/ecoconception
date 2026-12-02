@@ -43,6 +43,16 @@ function toggleCanton (code) {
   surprise.value = false
 }
 
+// Les 26 cantons par ordre alphabétique, pour la liste sous la carte.
+// localeCompare('fr') : trie correctement les accents (« Bâle » avant « Berne »).
+const sortedShapes = [...cantonShapes]
+sortedShapes.sort((first, second) => cantonName(first.code).localeCompare(cantonName(second.code), 'fr'))
+
+// Une case de la liste cochée ou décochée : ce n'est plus un tirage au hasard.
+function onListChange () {
+  surprise.value = false
+}
+
 // Texte sous la carte : « Grisons, Berne, Lucerne »
 const selectionText = computed(() => {
   const names = []
@@ -136,6 +146,29 @@ function moveTooltip (event) {
         {{ cantonName(hoveredCanton) }}
       </span>
     </div>
+
+    <!--
+      Liste des cantons, repliée par défaut (<details> natif : s'ouvre sans JavaScript).
+      Surtout utile sur téléphone, où les petits cantons sont trop petits pour le doigt.
+      Les cases sont liées à la carte (même liste selectedCantons) : cocher Zoug ici
+      l'allume sur la carte, et inversement.
+    -->
+    <details class="canton-list">
+      <summary class="canton-list__summary t-label-button">Voir la liste des cantons</summary>
+      <fieldset class="canton-list__options">
+        <legend class="visually-hidden">Cantons</legend>
+        <label v-for="shape in sortedShapes" :key="shape.code" class="canton-list__option t-body-small">
+          <input
+            v-model="selectedCantons"
+            type="checkbox"
+            :value="shape.code"
+            class="canton-list__checkbox"
+            @change="onListChange"
+          >
+          {{ cantonName(shape.code) }}
+        </label>
+      </fieldset>
+    </details>
 
     <div class="destination__selection">
       <p class="destination__chosen t-label-tag" aria-live="polite">
@@ -238,6 +271,45 @@ function moveTooltip (event) {
   color: var(--color-text-meta);
 }
 
+/* --- Liste des cantons --- */
+.canton-list__summary {
+  cursor: pointer;
+}
 
+.canton-list__summary:focus-visible {
+  outline: 2px solid var(--color-red-swiss);
+  outline-offset: 3px;
+}
 
+/* Deux colonnes : les 26 noms tiennent sans trop allonger la fenêtre. */
+.canton-list__options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-2xs) var(--spacing-md);
+  margin: var(--spacing-md) 0 0;
+  padding: 0;
+  border: 0;
+}
+
+/* Ligne haute de 44 px au moins : une cible facile à toucher au doigt (WCAG). */
+.canton-list__option {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  min-height: 44px;
+  cursor: pointer;
+}
+
+/* Case native, à la couleur du site. */
+.canton-list__checkbox {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--color-text-primary);
+}
+
+.canton-list__checkbox:focus-visible {
+  outline: 2px solid var(--color-red-swiss);
+  outline-offset: 3px;
+}
 </style>
