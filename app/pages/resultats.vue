@@ -177,7 +177,8 @@ function sendByEmail () {
           <div class="results-head">
             <!-- À l'impression, le titre devient « Mon séjour en Suisse » (voir @media print). -->
             <h1 id="resultats-title" class="t-h2">
-              <span class="resultats__title-screen">12 activités<br>pour votre week-end</span>
+              <!-- nowrap : « week-end » ne se coupe jamais au tiret sur petit écran. -->
+              <span class="resultats__title-screen">12 activités<br>pour votre <span class="nowrap">week-end</span></span>
               <span class="resultats__title-print">Mon séjour en Suisse</span>
             </h1>
             <div class="results-head__actions">
@@ -369,6 +370,10 @@ function sendByEmail () {
   flex-direction: column;
   gap: var(--spacing-md);
   width: min(100%, 292px);
+}
+
+.nowrap {
+  white-space: nowrap;
 }
 
 /* Titre imprimé : caché à l'écran. */
@@ -687,9 +692,11 @@ function sendByEmail () {
   display: block;
 }
 
+/* Toujours souligné : c'est un lien vers un autre site, on doit le voir sans survol
+   (sur téléphone, il n'y a pas de survol). */
 .hotel-row__link {
   text-align: right;
-  text-decoration: none;
+  text-decoration: underline;
 }
 
 /* Étend la zone cliquable du lien à toute la ligne, comme pour les activités. */
@@ -699,8 +706,7 @@ function sendByEmail () {
   inset: 0;
 }
 
-/* Survol ou clavier, comme les activités : les deux filets de la ligne passent en noir
-   et « Site de l'hôtel » est souligné. */
+/* Survol ou clavier, comme les activités : les deux filets de la ligne passent en noir. */
 .hotel-row:hover,
 .hotel-row:focus-within,
 .hotel-row:hover + .hotel-row,
@@ -708,9 +714,6 @@ function sendByEmail () {
   border-top-color: var(--color-text-primary);
 }
 
-.hotel-row:hover .hotel-row__link {
-  text-decoration: underline;
-}
 
 /* Tablette et mobile : le titre prend toute la largeur, les infos passent dessous. */
 @media (max-width: 800px) {
@@ -733,10 +736,16 @@ function sendByEmail () {
     display: none;
   }
 
+  /*
+    Ligne d'activité : l'icône à gauche, puis tout le texte dans une seule colonne
+    (titre, canton, détails), aligné sous le titre. On lit de haut en bas.
+  */
   .activity-row {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: 32px minmax(0, 1fr);
+    align-items: start;
     gap: var(--spacing-2xs) var(--spacing-md);
-    padding-block: var(--spacing-md);
+    /* 24 px au-dessus et en dessous : les lignes respirent, on les distingue bien. */
+    padding-block: var(--spacing-lg);
   }
 
   .activity-row:first-child {
@@ -747,36 +756,63 @@ function sendByEmail () {
     left: -40px;
   }
 
+  /* display: contents : l'icône et le titre deviennent deux cases de la grille. */
   .activity-row__main {
-    grid-column: 1 / -1;
+    display: contents;
   }
 
+  .activity-row__icon {
+    grid-row: 1 / span 3;
+  }
+
+  /* Un peu d'air entre le titre et ses infos (canton, détails). */
   .activity-row__title {
+    margin-bottom: var(--spacing-2xs);
     font-size: 26px;
+  }
+
+  .activity-row__place,
+  .activity-row__facts {
+    grid-column: 2;
+  }
+
+  /* Détails sur une ligne : « 2 h · 7 km · Gratuit ». */
+  .activity-row__facts span {
+    display: inline;
+  }
+
+  .activity-row__facts span + span::before {
+    content: " · ";
   }
 
   .activity-row__more {
     display: none;
   }
 
+  /* Hôtels : comme les activités, tout dans une colonne et autant d'air (24 px). */
   .hotel-row {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .hotel-row {
-    gap: var(--spacing-2xs) var(--spacing-md);
-    padding-block: var(--spacing-md);
-  }
-
-  .hotel-row__main {
-    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: var(--spacing-2xs);
+    padding-block: var(--spacing-lg);
   }
 
   .hotel-row__title {
+    margin-bottom: var(--spacing-2xs);
     font-size: 26px;
   }
 
+  /* Détails sur une ligne : « Dès 140 CHF / nuit · Label Swisstainable ». */
+  .hotel-row__facts span {
+    display: inline;
+  }
+
+  .hotel-row__facts span + span::before {
+    content: " · ";
+  }
+
   .hotel-row__link {
+    margin-top: var(--spacing-2xs);
     text-align: left;
   }
 }

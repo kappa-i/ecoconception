@@ -2,8 +2,39 @@
 <script setup>
 import { activities, cantons, envies, events } from '~/data/home'
 
-const activeCanton = ref(null)
-const cantonInfo = computed(() => activeCanton.value && cantons[activeCanton.value])
+// --- Explorer la Suisse : la carte et la liste des cantons ---
+// Le canton survolé sur la carte (null quand la souris en sort).
+const hoveredCanton = ref(null)
+// Le canton choisi dans la liste ('' = aucun). Il reste allumé sur la carte.
+const selectedCanton = ref('')
+
+// On montre le canton survolé ; sinon, celui choisi dans la liste.
+const cantonInfo = computed(() => {
+  if (hoveredCanton.value !== null) {
+    return cantons[hoveredCanton.value]
+  }
+  if (selectedCanton.value !== '') {
+    return cantons[selectedCanton.value]
+  }
+  return null
+})
+
+// Les 26 cantons par ordre alphabétique, pour la liste déroulante.
+// localeCompare('fr') : trie correctement les accents (« Bâle » avant « Berne »).
+const sortedCantons = computed(() => {
+  const list = []
+  for (const code in cantons) {
+    list.push({ code: code, name: cantons[code].name })
+  }
+  list.sort((first, second) => first.name.localeCompare(second.name, 'fr'))
+  return list
+})
+
+// « Organiser mon séjour ici » : ouvre le questionnaire avec le canton déjà choisi,
+// exactement comme un clic sur la carte.
+function openQuestionnaireForCanton () {
+  navigateTo({ path: '/', query: { questionnaire: null, canton: selectedCanton.value } })
+}
 
 // Le questionnaire s'ouvre quand l'URL contient ?questionnaire
 // (bouton du hero, liens « Par envie »…). Le bouton Retour du navigateur le referme.
@@ -100,7 +131,34 @@ function closeQuestionnaire () {
             <div class="map-row__side">
               <p class="map-row__help">
                 Survolez un canton pour voir son nom, cliquez pour y organiser votre séjour.
+                Ou choisissez-le dans la liste.
               </p>
+
+              <!--
+                Liste des cantons : surtout utile sur téléphone, où les petits cantons
+                (Zoug, Bâle-Ville, Appenzell…) sont trop petits pour le doigt.
+                C'est un vrai formulaire : sans JavaScript, il ouvre quand même
+                le questionnaire (/?questionnaire=&canton=VD).
+              -->
+              <form class="canton-pick" action="/" method="get" @submit.prevent="openQuestionnaireForCanton">
+                <input type="hidden" name="questionnaire" value="">
+                <label for="canton-select" class="canton-pick__label t-caption">Choisir un canton</label>
+                <div class="canton-pick__field">
+                  <select id="canton-select" v-model="selectedCanton" name="canton" class="canton-pick__select" required>
+                    <option value="" disabled>Les 26 cantons</option>
+                    <option v-for="item in sortedCantons" :key="item.code" :value="item.code">
+                      {{ item.name }}
+                    </option>
+                  </select>
+                  <!-- Petite flèche : montre que c'est une liste déroulante. -->
+                  <svg class="canton-pick__arrow" width="12" height="8" viewBox="0 0 12 8" aria-hidden="true">
+                    <path d="M1 1.5 6 6.5 11 1.5" fill="none" stroke="currentColor" stroke-width="1.5" />
+                  </svg>
+                </div>
+                <button type="submit" class="button button--secondary t-label-button" :disabled="selectedCanton === ''">
+                  Organiser mon séjour ici
+                </button>
+              </form>
               <div class="canton-info" aria-live="polite">
                 <template v-if="cantonInfo">
                   <!-- Nom en style H3 : plus petit que le titre de section (H2), on voit la hiérarchie.
@@ -111,7 +169,12 @@ function closeQuestionnaire () {
                 </template>
               </div>
             </div>
-            <CantonMap class="map-row__map" :cantons="cantons" @highlight="activeCanton = $event" />
+            <CantonMap
+              class="map-row__map"
+              :cantons="cantons"
+              :selected="selectedCanton"
+              @highlight="hoveredCanton = $event"
+            />
           </div>
         </div>
       </section>
@@ -236,6 +299,51 @@ function closeQuestionnaire () {
 
 .map-row__help {
   color: var(--color-text-meta);
+}
+
+/* Liste des cantons : champ souligné, comme « D'où partez-vous ? » dans le hero. */
+.canton-pick {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-md);
+}
+
+.canton-pick__label {
+  margin-bottom: calc(-1 * var(--spacing-md) + var(--spacing-2xs));
+  color: var(--color-text-meta);
+}
+
+.canton-pick__field {
+  position: relative;
+  width: 100%;
+}
+
+.canton-pick__select {
+  appearance: none;
+  width: 100%;
+  padding: var(--spacing-2xs) var(--spacing-lg) var(--spacing-2xs) 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-text-primary);
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.canton-pick__select:focus-visible {
+  outline: 2px solid var(--color-red-swiss);
+  outline-offset: 3px;
+}
+
+/* pointer-events: none : un clic sur la flèche ouvre quand même la liste. */
+.canton-pick__arrow {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+  pointer-events: none;
 }
 
 .canton-info {
