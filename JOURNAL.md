@@ -2,6 +2,84 @@
 
 > Ce qui a été codé, et pourquoi. Voir aussi [le concept](CONCEPT.md) · [le design](DESIGN.md).
 
+## 02.12.2026 — Carte des cantons sur téléphone : une liste en plus
+
+**Problème** : sur téléphone, les petits cantons (Zoug, Bâle-Ville, les deux Appenzell, Nidwald) font quelques pixels. On ne peut pas les toucher au doigt sans se tromper.
+
+**Choix** : on ajoute **une liste des 26 cantons** sous chaque carte. On ne fait pas une carte qu'on déplace et qu'on zoome, comme Google Maps :
+- il faudrait gérer le pincement et le glissement, avec beaucoup de JavaScript ou une librairie de 10 à 30 Ko ;
+- sur téléphone, la carte « piégerait » le geste qui sert à faire défiler la page ;
+- il faudrait toujours viser un petit canton.
+
+La carte reste là pour **voir** où se trouve le canton choisi.
+
+### Accueil, « Explorer la Suisse »
+
+- **Liste déroulante native** (`<select>`) « Choisir un canton », avec les 26 cantons par ordre alphabétique. Le tri gère les accents : « Bâle » avant « Berne ».
+- Choisir un canton dans la liste :
+  - affiche sa fiche (nom, phrase, nombre d'activités) ;
+  - le remplit en noir sur la carte.
+
+  Le canton survolé à la souris garde la priorité. Quand la souris quitte la carte, on revient au canton choisi.
+- Bouton « **Organiser mon séjour ici** » : ouvre le questionnaire avec le canton déjà choisi, comme un clic sur la carte. Il est désactivé tant qu'aucun canton n'est choisi.
+- C'est un vrai **formulaire** (`<form action="/" method="get">`) : même sans JavaScript, il ouvre `/?questionnaire=&canton=ZG`.
+- `CantonMap.vue` reçoit une nouvelle prop `selected`. Comme le SVG est inséré tel quel (`v-html`), on ne le redessine pas : on change seulement la classe de l'ancien et du nouveau canton.
+- Le texte d'aide ajoute « Ou choisissez-le dans la liste. ».
+
+### Questionnaire, étape Destination
+
+- Bloc **« Voir la liste des cantons »**, replié par défaut (`<details>` natif, sans JavaScript). Dedans, 26 cases à cocher sur deux colonnes, par ordre alphabétique.
+- Les cases sont **liées à la carte**, car elles utilisent la même liste `selectedCantons` : cocher Zoug dans la liste l'allume sur la carte, et inversement. Cocher une case annule le « Tiré au hasard » de « Surprenez-moi ».
+
+### 🌱 Écoconception
+
+- Que des éléments HTML natifs (`<select>`, `<details>`, cases à cocher) : **aucune librairie**, très peu de JavaScript en plus (tri de la liste, classe du canton choisi).
+- Pas de requête en plus : les noms des cantons sont déjà dans les données.
+
+### ♿ Accessibilité
+
+- Les cantons deviennent faciles à choisir au clavier et au lecteur d'écran, sans viser une forme sur la carte.
+- La liste déroulante a un vrai `<label>`. Les cases sont dans un `<fieldset>`. Chaque ligne de la liste fait au moins **44 px de haut**, la taille minimale conseillée pour toucher au doigt.
+- Contour de focus rouge sur la liste, le résumé « Voir la liste des cantons » et chaque case.
+
+### Vérifié
+
+- Mobile : choisir « Zoug » dans la liste affiche sa fiche et l'allume sur la carte.
+- Questionnaire : Zoug arrive coché depuis l'accueil ; cocher Bâle-Ville dans la liste l'allume aussi sur la carte, et « Zoug, Bâle-Ville » s'affiche sous la carte.
+- Desktop (1440 px) : la liste et le bouton sont sous le texte d'aide, à gauche de la carte.
+
+### Fichiers
+
+`app/pages/index.vue`, `app/components/CantonMap.vue`, `app/components/QuestionnaireStepDestination.vue`.
+
+⚠️ Pas dans la maquette Figma : la liste est à ajouter sous les deux cartes.
+
+### Questionnaire : plus d'espace entre les réponses sur mobile
+
+- Sur mobile, l'écart entre les réponses passe de 16 à **24 px** (`--spacing-lg`), comme sur ordinateur. Les réponses sont plus faciles à toucher au doigt et à distinguer. La fenêtre défile de toute façon sur téléphone.
+- Les 16 px ne restent que pour les ordinateurs peu hauts (portables, moins de 860 px de haut), pour que l'étape « Envies » tienne sans défiler.
+- Fichier : `app/components/QuestionnaireChoices.vue`.
+
+### Page résultats sur mobile : lignes d'activité plus lisibles
+
+- **Avant** : le canton était collé au bord gauche sous l'icône, et les détails flottaient à droite sur deux lignes. On ne savait pas quoi lire avec quoi.
+- **Après** : l'icône à gauche, puis tout le texte dans une seule colonne alignée sous le titre :
+  - le titre ;
+  - le canton en gris ;
+  - les détails sur une ligne (« 2 h · 7 km · Gratuit »).
+
+  On lit de haut en bas.
+- Plus d'air : 24 px au-dessus et en dessous de chaque ligne (au lieu de 16 px), et un petit espace en plus entre le titre et ses infos.
+- En CSS seulement :
+  - `display: contents` sur le bloc titre, pour que l'icône et le titre deviennent deux cases de la grille ;
+  - les détails s'affichent en ligne, séparés par « · », avec `span + span::before`.
+
+  Le HTML et l'affichage sur ordinateur ne changent pas.
+- « **Site de l'hôtel** » est maintenant toujours souligné (avant, seulement au survol) : c'est un lien vers un autre site, et sur téléphone il n'y a pas de survol.
+- Même chose pour les **hôtels** : une seule colonne (nom, lieu, détails sur une ligne, puis « Site de l'hôtel »), 24 px au-dessus et en dessous de chaque ligne.
+- Le titre « 12 activités pour votre week-end » ne se coupe plus au tiret (« week- / end ») : « week-end » est dans un `<span class="nowrap">`.
+- Fichier : `app/pages/resultats.vue`.
+
 ## 02.12.2026 — Modifications générales du site
 
 ### Questionnaire : l'indication sous la carte ne ressemble plus à un bouton

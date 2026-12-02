@@ -5,13 +5,16 @@
   survol ou focus clavier → le canton passe en noir et son code est émis,
   clic / Entrée → ouvre le questionnaire avec ce canton déjà choisi comme destination
   (/?questionnaire&canton=VD).
+  Prop `selected` : le canton choisi dans la liste de l'accueil reste rempli en noir.
 -->
 <script setup>
 import rawSvg from '~/assets/cantons.svg?raw'
 
 const props = defineProps({
   cantons: { type: Object, required: true },
-  label: { type: String, default: 'Carte des cantons suisses' }
+  label: { type: String, default: 'Carte des cantons suisses' },
+  // Code du canton choisi dans la liste ('' = aucun)
+  selected: { type: String, default: '' }
 })
 
 const emit = defineEmits(['highlight'])
@@ -22,6 +25,28 @@ const svg = rawSvg
     const name = props.cantons[code]?.name ?? code
     return `<a href="/?questionnaire&amp;canton=${code}" class="canton" data-code="${code}" aria-label="${name}"><path ${d}/></a>`
   })
+
+/*
+  Canton choisi dans la liste : on lui ajoute la classe .canton--selected.
+  Le SVG est inséré tel quel (v-html) : on ne le redessine pas à chaque choix,
+  on change seulement la classe de deux liens (l'ancien et le nouveau).
+*/
+const mapElement = ref(null)
+
+function showSelected () {
+  const oldLink = mapElement.value.querySelector('.canton--selected')
+  if (oldLink !== null) {
+    oldLink.classList.remove('canton--selected')
+  }
+
+  if (props.selected !== '') {
+    const newLink = mapElement.value.querySelector(`[data-code="${props.selected}"]`)
+    newLink.classList.add('canton--selected')
+  }
+}
+
+onMounted(showSelected)
+watch(() => props.selected, showSelected)
 
 function cantonLink (event) {
   return event.target.closest?.('a.canton') ?? null
@@ -47,6 +72,7 @@ function onClick (event) {
 <template>
   <!-- eslint-disable-next-line vue/no-v-html -->
   <div
+    ref="mapElement"
     class="map"
     @mouseover="onOver"
     @focusin="onOver"
@@ -72,7 +98,8 @@ function onClick (event) {
 }
 
 .map :deep(.canton:hover path),
-.map :deep(.canton:focus-visible path) {
+.map :deep(.canton:focus-visible path),
+.map :deep(.canton--selected path) {
   fill: var(--color-text-primary);
 }
 

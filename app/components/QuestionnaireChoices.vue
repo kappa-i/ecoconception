@@ -69,9 +69,11 @@ function choose (value) {
   border: 0;
 }
 
-/* Mobile, et écrans d'ordinateur peu hauts (portables) : un peu moins d'espace,
-   pour que les 6 réponses de l'étape « Envies » et les boutons tiennent sans défiler. */
-@media (max-width: 800px), (max-height: 860px) {
+/* Écrans d'ordinateur peu hauts (portables) : un peu moins d'espace,
+   pour que les 6 réponses de l'étape « Envies » et les boutons tiennent sans défiler.
+   Sur mobile, on garde le grand espace : la fenêtre défile de toute façon, et les
+   réponses bien séparées sont plus faciles à toucher au doigt. */
+@media (min-width: 801px) and (max-height: 860px) {
   .choices {
     gap: var(--spacing-md);
   }
