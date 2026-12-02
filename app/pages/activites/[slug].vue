@@ -89,8 +89,8 @@ function isOpenMonth (monthNumber) {
     <section class="activity-hero">
       <!--
         Seule image visible à l'ouverture : préchargée, pas de lazy-loading.
-        densities="x1" : pas de version double pour les écrans haute densité
-        (la photo est en duotone sous un voile, la différence ne se voit pas).
+        Le fichier source fait 1198 px de large : pas de taille au-dessus de 1024 px.
+        densities="x1" : pas de version double pour les écrans haute densité.
       -->
       <NuxtImg
         class="activity-hero__photo"

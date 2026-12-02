@@ -1,6 +1,7 @@
 // Contenu de la page d'accueil.
 // ⚠️ Données fictives reprises des maquettes : à remplacer par les vraies données.
 // Photos : fichiers sources dans public/images/, convertis en WebP par Nuxt Image.
+// Les photos des cartes font 352 × 264 px : exactement la taille d'une carte sur ordinateur.
 // Une activité sans `image` affiche un bloc noir.
 
 export const envies = [
@@ -18,22 +19,39 @@ export const activities = [
     title: 'Balade autour de Weggis',
     place: 'Lucerne · Lac des Quatre-Cantons',
     facts: ['1 h 30 · 5 km', 'Gratuit'],
-    image: { src: '/images/weggis.jpg', width: 900, height: 1206 }
+    image: { src: '/images/carte-weggis.jpg', width: 352, height: 264 }
   },
   {
     slug: 'glacier-morteratsch',
     title: 'Glacier de Morteratsch',
     place: 'Grisons · Engadine',
     facts: ['2 h · 7 km', 'Gratuit'],
-    image: { src: '/images/morteratsch.jpg', width: 900, height: 600 }
+    image: { src: '/images/carte-morteratsch.jpg', width: 352, height: 264 }
   },
   {
     slug: 'sentier-eiger',
     title: 'Sentier de l’Eiger',
     place: 'Berne · Oberland bernois',
     facts: ['2 h 30 · 6 km', 'Dès 64 CHF'],
-    image: { src: '/images/eiger-sentier.jpg', width: 900, height: 600 }
+    // 246 px de haut et pas 264 : la bande du bas de la photo (avec le filigrane) a été coupée.
+    // `credit` : affiché sur le coin de la photo, à la place du filigrane.
+    image: { src: '/images/carte-eiger.jpg', width: 352, height: 246, credit: '© randos-passion' }
   }
+]
+
+// Section « Voyager léger » : six chiffres clés, sans image.
+// ⚠️ Chiffres repris de la maquette Figma : à vérifier avec les sources (CFF, OFS, ARE, HTTP Archive).
+// Le CO₂ du trajet Lausanne → Morteratsch (2,1 kg en train, 47 kg en voiture) est fictif.
+export const keyFigures = [
+  { value: '100 %', text: 'd’électricité renouvelable pour les trains CFF depuis 2025' },
+  { value: '2,1 kg CO₂e', text: 'Lausanne → Morteratsch en train, contre 47 kg en voiture' },
+  { value: '41 %', text: 'du CO₂ émis en Suisse vient des transports (OFS)' },
+  { value: '1 sur 4', text: 'déplacement touristique se fait déjà en transports publics (ARE)' },
+  // « 0,2 Mo » : poids de cet accueil à l'ouverture (HTML, CSS, JavaScript, polices et photo
+  // du hero), calculé sur le site généré : 205 Ko sur ordinateur, 194 Ko sur téléphone.
+  // ⚠️ À recalculer si la page change (voir JOURNAL.md, entrée « Nouvelles images »).
+  { value: '2,6 Mo', text: 'le poids d’une page web moyenne, dont 40 % d’images. Cet accueil : environ 0,2 Mo à l’ouverture' },
+  { value: '0 compte', text: 'votre parcours part en PDF ou par e-mail, sans inscription' }
 ]
 
 // Manifestations : la ville et le canton sont séparés du titre, pour les afficher
