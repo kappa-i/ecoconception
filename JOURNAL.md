@@ -2,6 +2,46 @@
 
 > Ce qui a été codé, et pourquoi. Voir aussi [le concept](CONCEPT.md) · [le design](DESIGN.md).
 
+## 02.12.2026 — Polices dans le projet
+
+Avant, aucune police n'était chargée : on ne voyait Venus+ Carrare et Frutiger que si elles étaient installées sur l'ordinateur. Les visiteurs voyaient Segoe UI, Helvetica ou Arial.
+
+### Fichiers
+
+| Fichier | Rôle |
+|---|---|
+| `public/fonts/venus-carrare-regular.woff2` | Titres (licence libre SIL OFL) |
+| `public/fonts/venus-carrare-LICENSE.txt` | La licence OFL, qui doit accompagner la police quand on la distribue |
+| `public/fonts/frutiger-regular.woff2` | Texte courant |
+| `public/fonts/frutiger-bold.woff2` | Texte en gras (étiquettes, légendes) |
+| `app/assets/css/main.css` | Les trois `@font-face` |
+| `DESIGN.md` | Note sur les polices mise à jour |
+
+### 🌱 Choix d'écoconception
+
+| Police | Fichier d'origine | Après conversion |
+|---|---|---|
+| Venus+ Carrare Regular | 24,2 Ko (.otf) | **13,0 Ko** |
+| Frutiger Regular | 36,9 Ko (.ttf) | **15,6 Ko** |
+| Frutiger Bold | 35,9 Ko (.ttf) | **15,0 Ko** |
+| **Total** | 97,0 Ko | **43,6 Ko** (−55 %) |
+
+- **Format `woff2`** : le format de police le plus compressé.
+- **Subset** : seulement les caractères latins et la ponctuation française (accents, « », ’, –, …, €, espace fine). Les autres alphabets sont retirés.
+- **Seulement 3 fichiers** : une graisse pour les titres, deux pour le texte. Les styles en 500 utilisent le Regular, ceux en 600 le Bold, au lieu de charger des graisses en plus.
+- **`font-display: swap`** : le texte s'affiche tout de suite avec une police système, puis change de police quand le fichier est arrivé.
+- **Coût** : jusqu'à **3 requêtes et 43,6 Ko** en plus par visite (une seule fois, ensuite le navigateur les garde en cache). Avant : 0 requête, 0 Ko.
+- Conversion faite avec `pyftsubset` (fonttools), lancé ponctuellement avec `uvx` : ce n'est **pas** une dépendance du projet.
+
+### ♿ Accessibilité
+
+- Grâce à `swap`, le texte reste lisible pendant le chargement (pas de texte invisible).
+
+### Reste à faire
+
+- ⚠️ **Frutiger est sous licence payante.** OK pour un projet d'école, mais à remplacer par une police système si le site était publié.
+- Mesurer l'EcoIndex avec les polices pour voir l'effet sur la note.
+
 ## 01.12.2026 — Page résultats (« Organiser mon séjour »)
 
 Codée à partir de l'écran *Parcours — 09b* (résultats en vue liste) de Figma.

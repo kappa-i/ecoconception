@@ -1,8 +1,45 @@
 /*
   Fondations du design system (Figma « Écoconception — Design System »).
-  Polices : aucune webfont chargée. Les familles des maquettes sont en tête
-  de pile (utilisées si installées), sinon on retombe sur les polices système.
 */
+
+/*
+  Polices : 3 fichiers woff2 dans public/fonts (43,5 Ko au total).
+  - woff2 : le format le plus compressé (Venus 24 Ko en .otf → 13 Ko).
+  - Gardé seulement les caractères latins et la ponctuation française :
+    les accents, « », ’, –, …, € et l'espace fine insécable.
+  - font-display: swap : le texte s'affiche tout de suite avec la police
+    système, puis bascule quand la police est arrivée (jamais de texte invisible).
+  - Le navigateur ne télécharge un fichier que si la page l'utilise.
+*/
+@font-face {
+  font-family: "Venus+ Carrare";
+  src: url("/fonts/venus-carrare-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/*
+  Frutiger n'existe qu'en Regular et Bold : les styles en 500 utilisent
+  le Regular et ceux en 600 le Bold (règle de choix des graisses en CSS).
+  On évite ainsi de charger des graisses intermédiaires.
+*/
+@font-face {
+  font-family: "Frutiger";
+  src: url("/fonts/frutiger-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Frutiger";
+  src: url("/fonts/frutiger-bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   /* Couleurs */
   --color-red-swiss: #d62b1f;
