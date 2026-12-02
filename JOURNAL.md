@@ -173,6 +173,67 @@ Avant, chaque bouton avait son propre style et son propre survol : fond noir, te
 - Fichiers : `main.css`, `HomeHero.vue`, `QuestionnaireModal.vue`, `QuestionnaireStepDestination.vue`, `TextLink.vue`, `pages/resultats.vue`, `DESIGN.md`.
 - ⚠️ À mettre à jour dans Figma (composant `Button`, états *Hover*).
 
+## 02.12.2026 — Page résultats : sélection et « Enregistrer », comme la maquette 09c / 09d
+
+La page résultats suit maintenant la maquette Figma (écrans 09c et 09d). Cela remplace les boutons « + Ajouter » et la barre « Mon séjour » collée en bas, décrits dans l'entrée suivante.
+
+### Ce qui change
+
+- **Les cases n'apparaissent pas tout de suite.** Au départ, la liste est simple à lire, comme avant. Le bouton « **Choisir quoi enregistrer** » ouvre le *mode sélection* : une case ronde apparaît à gauche de chaque activité, hors du filet (cochée : rond noir avec une coche blanche), et le bouton devient « Enregistrer (3) ». « Annuler » décoche tout et cache les cases.
+- En mode sélection, **un clic n'importe où sur la ligne coche ou décoche l'activité**, au lieu d'ouvrir sa page. Le `<label>` de la case couvre toute la ligne, par-dessus le lien : c'est du HTML et du CSS, sans JavaScript. Hors mode sélection, la ligne redevient un lien vers l'activité.
+- Une activité cochée garde son **icône en rouge** (comme au survol), pour repérer d'un coup d'œil celles qu'on a gardées. Sélecteur CSS `:has(:checked)`, sans JavaScript.
+- Si une sélection a été faite lors d'une visite précédente (enregistrée dans `localStorage`), la page s'ouvre directement en mode sélection pour la montrer.
+- **En-tête** : deux boutons empilés à droite, de la même largeur.
+  - « **Choisir quoi enregistrer** », puis « **Enregistrer (3)** » en mode sélection : bouton principal, désactivé tant que rien n'est coché.
+  - « **Modifier mes critères** » : bouton secondaire (avant « Modifier mes choix »).
+- Dessous, « **3 activités sélectionnées** » en rouge. Quand rien n'est coché, c'est l'aide « Cochez les activités à garder », en gris.
+- **En-têtes de colonnes** « Canton » et « Détails » au-dessus de la liste, avec un filet plus foncé. La colonne n'affiche plus que le canton (« Grisons » au lieu de « Grisons · Engadine ») : nouveau champ `canton` dans `app/data/resultats.js`. `place` reste utilisé dans le mail.
+- **Pied de liste** : « Voir tout » à gauche, « **Annuler** » à droite, seulement en mode sélection. « Voir tout » reste un bouton secondaire (`TextLink`), comme les liens de fin de section de l'accueil, alors que dans la maquette c'est du texte seul : on garde la cohérence du site.
+- **Fenêtre « Votre parcours est prêt »** (maquette 09d), ouverte par « Enregistrer » :
+  - « Télécharger le PDF » ouvre la fenêtre d'impression, où l'on choisit « Enregistrer en PDF » ;
+  - « ou recevez-le par e-mail » : un champ e-mail et « Envoyer ». Le logiciel de mail s'ouvre avec l'adresse, l'objet et le texte déjà remplis, y compris le lien vers la page de chaque activité.
+- Supprimés : la barre « Afficher Liste / Carte / Programme » (pas dans la maquette, et « Carte » et « Programme » n'existaient pas), les boutons « + Ajouter » et la barre collée en bas.
+
+### 🌱 Écoconception
+
+- La fenêtre est un **`<dialog>` natif** du navigateur. `showModal()` gère seul le fond grisé, la touche Échap et le focus : aucune librairie de modale. Le bouton « Fermer » est un `<form method="dialog">`, qui marche sans code.
+- **Pas de serveur d'envoi de mail** : le bouton « Envoyer » ouvre un lien `mailto:`. L'adresse n'est ni envoyée au site, ni conservée (c'est écrit sous le champ).
+- **Pas de librairie PDF** : le PDF est fait par le navigateur, à partir de la mise en page d'impression en CSS. On n'imprime que les activités cochées.
+- La case ronde est la vraie case à cocher HTML, redessinée en CSS (`appearance: none`). La coche est faite avec deux bordures tournées, sans image ni icône.
+- Le CSS du panier est remplacé, pas ajouté. Les boutons utilisent les classes `.button` de `main.css`.
+
+### ♿ Accessibilité
+
+- Chaque case a un `<label>` lu par les lecteurs d'écran, par exemple « Garder Glacier de Morteratsch dans mon parcours, case cochée ». Elle marche au clavier (Tab puis Espace), avec un contour de focus rouge.
+- La case est au-dessus du lien de la ligne : cocher n'ouvre pas la page de l'activité.
+- « 3 activités sélectionnées » est dans une zone `aria-live`, lue à chaque changement.
+- Dans la fenêtre :
+  - le focus va sur « Fermer » ;
+  - Échap ferme la fenêtre ;
+  - le champ e-mail a un vrai `<label>`, `type="email"` et `autocomplete="email"`.
+- « Annuler » est lu « Annuler la sélection ».
+- Les en-têtes « Canton / Détails » sont cachés aux lecteurs d'écran (`aria-hidden`) : chaque ligne se lit déjà seule.
+
+### Vérifié
+
+- Desktop : pas de case au départ ; « Choisir quoi enregistrer » les fait apparaître ; avec 3 activités cochées, « Enregistrer (3) » et « 3 activités sélectionnées » en rouge, et la fenêtre s'ouvre ; « Annuler » cache les cases et vide la sélection.
+- Mobile (390 px) : les cases restent à gauche, les en-têtes de colonnes sont cachés, et les boutons prennent toute la largeur.
+
+### Écarts avec la maquette
+
+- La maquette affiche « Télécharger le PDF (45 ko) ». Le poids n'est pas affiché, car c'est le navigateur qui crée le PDF : on ne le connaît pas à l'avance. Une petite phrase explique « Enregistrer en PDF ».
+- La maquette n'affiche rien quand aucune activité n'est cochée. Ici, en mode sélection, l'aide « Cochez les activités à garder » s'affiche, pour qu'on comprenne à quoi servent les cases.
+- Dans la maquette 09c, les cases sont visibles directement. Ici, il faut d'abord cliquer sur « Choisir quoi enregistrer » (choix de lisibilité). À reporter dans Figma.
+- Fichiers : `app/pages/resultats.vue`, `app/data/resultats.js`.
+
+### « Où dormir » : même présentation que les activités
+
+- Les noms d'hôtel passent en style **H3**, comme les titres d'activité. Les lignes ont la même marge (24 px) et sont centrées verticalement.
+- Le titre de la section devient « **Quelques hôtels dans la région** » (avant « Où dormir, près de ces activités ») : plus court, et il dit simplement ce que contient la liste. Il reste en style **H3** (32 px). En H2, il était aussi grand que le titre de la page (« 12 activités… ») et ressemblait à un titre principal. Le fond gris de la section suffit à la séparer de la liste.
+- **Survol / clavier comme les activités** : les deux filets de la ligne passent en noir et « Site de l'hôtel » est souligné. Toute la ligne est cliquable. Pas d'icône.
+- À l'impression, l'adresse du site s'écrit toujours après le lien.
+- Le Rigi prend l'icône « montagne » (celle du glacier) au lieu du train.
+
 ## 02.12.2026 — « Mon séjour » : panier d'activités et export
 
 Sur la page résultats, on peut maintenant **choisir** ses activités parmi les suggestions, puis **exporter** son séjour (impression, PDF ou mail). C'est comme un panier : on ajoute, on retire, et seul ce qui est choisi est exporté.
