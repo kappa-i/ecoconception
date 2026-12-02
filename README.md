@@ -79,4 +79,4 @@ La note de groupe est pondérée selon l'évaluation par les pairs.
 |---|---|---|
 | 2024 | Hôtel Beau-Rivage, Lausanne | F → **A** |
 | 2025 | JO Milano-Cortina 2026 | G → **B** |
-| 2026 | Suisse Tourisme | ? → **A** 🎯 |
+| 2026 | Suisse Tourisme | G → **A** 🎯 |

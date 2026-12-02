@@ -2,6 +2,98 @@
 
 > Ce qui a été codé, et pourquoi. Voir aussi [le concept](CONCEPT.md) · [le design](DESIGN.md).
 
+## 02.12.2026 — Page activité
+
+Branche `9-page-activité`. Codée à partir de l'écran *Parcours — 10* (page activité) de Figma. C'est la dernière étape du parcours : accueil → questionnaire → résultats → **activité**.
+
+### Comment ça marche
+
+- **Une seule page pour toutes les activités.** Le fichier s'appelle `app/pages/activites/[slug].vue`. Les crochets veulent dire « n'importe quel mot » : `/activites/glacier-morteratsch` et `/activites/rigi` ouvrent le même fichier. Le mot de l'adresse (le *slug*) se lit avec `route.params.slug`.
+- **Le lien avec la page résultats** : chaque ligne des résultats mène à `/activites/` + le slug de l'activité. La page activité va chercher le contenu qui porte ce slug dans `app/data/activites.js`.
+- **Activité inconnue** : si le slug n'existe pas dans les données, la page affiche une vraie erreur 404.
+- **Seul le glacier de Morteratsch a une fiche** (celle de la maquette). Les six autres activités des résultats mènent encore à une 404.
+- **Le lieu de départ vient du questionnaire.** La page relit la réponse *D'où partez-vous ?* dans `localStorage` (`questionnaireAnswers.depart`) et l'affiche à quatre endroits : *Accès en train depuis…*, le trajet, la note de la journée type, et les étapes *Départ* et *Retour*. Le lien *Voir l'horaire CFF* est rempli avec ce départ et la gare d'arrivée. Sans questionnaire, la page affiche le lieu par défaut des données (Lausanne).
+
+### Fichiers
+
+| Fichier | Rôle |
+|---|---|
+| `app/pages/activites/[slug].vue` | La page. Les blocs portent le nom des composants Figma (`.activity-hero` = `ActivityHero`, `.train-access` = `TrainAccess`, `.season-bar` = `SeasonBar`, `.timeline-row` = `TimelineRow`), pour pouvoir les sortir en composants s'ils servent ailleurs. |
+| `app/data/activites.js` | Le contenu de la fiche, rangé par slug (données fictives de la maquette). |
+| `app/components/ActivityListRow.vue` | **Nouveau composant** : la ligne d'activité (titre, lieu, durée / prix, *Voir*). Elle était écrite dans `resultats.vue`. Elle sert maintenant à deux endroits (résultats et *À combiner avec*), donc elle devient un composant. |
+| `app/pages/resultats.vue` | Utilise `ActivityListRow` : 110 lignes de HTML et de CSS en moins. La note au-dessus de la liste devient « Liste sans image ». |
+| `app/data/resultats.js` | Les photos des activités sont retirées : plus de vignette au survol. |
+| `public/cantons-locator.svg` | La carte de situation : la carte des cantons, avec ses couleurs écrites dans le fichier. |
+| `nuxt.config.js` | `/activites/glacier-morteratsch` est maintenant généré. Les activités sans fiche sont listées une par une dans `nitro.prerender.ignore`. |
+
+**Composants réutilisés sans les modifier :** `SiteHeader`, `InfoRow` (infos pratiques et infos utiles), `TextLink` (horaire CFF), `SiteFooter`, et les fonds `section`, `section--inverse`, `section--muted` de `main.css`.
+
+### Les sections
+
+| Section | Fond | Contenu |
+|---|---|---|
+| Hero | Photo | En-tête, fil d'Ariane (Accueil / Grisons / Engadine), titre géant, trois faits clés |
+| Présentation | Blanc | Intro, *Infos pratiques* (7 lignes), *Saison* (12 mois, mois ouverts en noir). À droite : accès en train et carte avec le canton en noir |
+| Votre journée type | Noir | 6 étapes avec leur heure, du départ au retour |
+| Infos utiles | Gris | Équipement, accessibilité, météo, enfants |
+| À combiner avec | Blanc | 3 activités proches |
+
+### 🌱 Choix d'écoconception
+
+| Première visite | Ordinateur | Téléphone |
+|---|---|---|
+| HTML | 25,5 Ko (5,5 Ko compressé) | idem |
+| CSS | 3,0 Ko (1,1 Ko compressé) | idem |
+| JavaScript, 7 fichiers | 223,1 Ko (85,5 Ko compressé) | idem |
+| Polices, jusqu'à 3 fichiers | 43,6 Ko | idem |
+| Photo du hero | 65,1 Ko | 33,9 Ko |
+| **Total au chargement** | **≈ 201 Ko, 14 requêtes** | **≈ 170 Ko, 14 requêtes** |
+| Carte de situation (à la demande) | + 16,2 Ko | + 16,2 Ko |
+
+Chiffres calculés à partir des fichiers générés (compression gzip), pas mesurés dans un navigateur.
+
+- **Une seule photo** sur toute la page, celle du hero. Elle est préchargée (`preload`, `fetchpriority="high"`) car c'est la seule image visible à l'ouverture. Trois tailles en WebP : 640, 768 et 1024 px. Pas de version double pour les écrans haute densité (`densities="x1"`).
+- **La carte de situation est un fichier à part, chargé à la demande.**
+  - Première version : la carte était dessinée dans la page, comme dans le questionnaire. Elle se retrouvait à la fois dans le HTML et dans le JavaScript.
+  - Version gardée : un fichier SVG affiché avec `<img loading="lazy">`. Le `#GR` à la fin de l'adresse (`cantons-locator.svg#GR`) noircit le canton, grâce à une règle CSS `path:target` écrite dans le fichier.
+  - Résultat : HTML de 22,3 à **5,6 Ko** compressé, JavaScript de 101,6 à **85,3 Ko**. Le chargement passe de 234 à **201 Ko** (−14 %). La carte (16,2 Ko) n'est téléchargée qu'en s'en approchant, puis elle reste en cache pour toutes les autres fiches.
+- **Des liens plutôt que des widgets** : *Voir l'horaire CFF* et *Prévisions sur MétéoSuisse* sont de simples liens. Aucun script tiers d'horaires ni de météo.
+- **Saison et journée type en HTML et CSS** : la barre des 12 mois est une liste avec des bordures, sans image ni JavaScript.
+- **Presque aucun JavaScript propre à la page** : une seule lecture de `localStorage` pour le lieu de départ. Aucune requête : le lieu est déjà dans le navigateur, et on n'appelle pas d'API d'horaires.
+- **Plus aucune vignette au survol** sur les lignes d'activité (page résultats et *À combiner avec*) : `ActivityListRow` n'affiche que du texte. La page résultats ne contient plus aucune image, et son HTML passe de 18,8 à **17,0 Ko** (3,7 Ko compressé). Avant, le survol pouvait charger jusqu'à 3 vignettes (moins de 16 Ko).
+
+### ♿ Accessibilité
+
+- Un seul `<h1>` (le nom de l'activité), puis 6 `<h2>` et les activités proches en `<h3>` (vérifié dans le HTML généré).
+- Fil d'Ariane dans un `<nav aria-label="Fil d'Ariane">`, avec une liste ordonnée.
+- La barre de saison est cachée aux lecteurs d'écran : elle répète la phrase « Ouvert de juin à octobre », qui est lue.
+- La carte a un texte de remplacement : « Carte de la Suisse. Canton en noir : Grisons ».
+- La journée type est une liste ordonnée, avec les heures dans des balises `<time>`.
+- La photo du hero est décorative (`alt=""`) : le titre dit déjà de quoi il s'agit.
+- Chaque page a son titre d'onglet et sa description (`useHead`).
+
+### ⚠️ Écarts avec la maquette et points ouverts
+
+- **Trait blanc sur la photo** : pas repris. La photo sera changée.
+- **Photo du hero** : le fichier source ne fait que 900 px de large. Sur un grand écran il est agrandi et un peu flou. À remplacer par une photo d'au moins 1600 px.
+- **Durées et horaires fictifs** : le nom du lieu de départ suit le questionnaire, mais la durée (3 h 05), le CO₂ et les heures de la journée type restent ceux de la maquette, calculés depuis Lausanne. Les calculer pour de vrai demanderait une API d'horaires. Le lien vers l'horaire CFF, lui, donne le vrai trajet.
+- **Lieu de départ affiché après le chargement** : le HTML généré contient « Lausanne », remplacé une fois la page ouverte. On peut voir le texte changer un court instant.
+- **Maquette** : elle écrit « Départ de Lausanne » et « Retour à Lausanne ». Le code affiche « Départ : Lausanne » et « Retour : Lausanne », pour éviter les fautes d'élision avec un autre lieu (« Départ de Aarau »).
+- **Fil d'Ariane** : *Grisons* et *Engadine* ne sont pas des liens, les pages régions n'existent pas.
+- **Six activités sans fiche** : leurs liens mènent à une 404. *Bains de Bormio* n'existe que dans *À combiner avec*.
+- **Vignettes au survol** : supprimées (décision du 02.12). L'entrée du 01.12 les décrit encore : elle raconte l'état de la page à cette date.
+- **Carte de situation** : la carte des cantons existe maintenant en deux fichiers (`app/assets/cantons.svg` pour l'accueil et le questionnaire, `public/cantons-locator.svg` pour la fiche). Si le tracé change, il faut modifier les deux.
+- **Filets des *Infos utiles*** : presque invisibles sur le fond gris.
+- Vérifié en capture d'écran à 1280 px et à 390 px (navigateur Edge). La règle `path:target` reste à contrôler dans Firefox et Safari : si elle ne marche pas, la carte s'affiche sans canton noirci.
+- `npm run generate` passe sans erreur (34 routes).
+
+### À faire ensuite
+
+- [ ] Fiches des six autres activités (et les retirer de `nitro.prerender.ignore`)
+- [ ] Nouvelle photo du hero
+- [ ] Vraies durées de trajet selon le lieu de départ
+- [ ] Mesurer la page avec EcoIndex
+
 ## 02.12.2026 — État des lieux du code et corrections
 
 Photo du projet après les fusions de la PR #7 (page résultats, le 01.12) et de la PR #8 (polices, le 02.12) : ce qui existe et ce que ça pèse. La relecture a fait ressortir six petits défauts, corrigés dans la foulée (voir « Corrections » plus bas).
@@ -93,7 +185,7 @@ Mesuré sur le site généré (`npm run generate`, sans erreur) : **62 fichiers,
 
 ### Reste à faire
 
-- [ ] Page activité (`/activites/…`), branche `9-page-activité`
+- [x] Page activité (`/activites/…`), branche `9-page-activité` *(voir l'entrée « Page activité »)*
 - [ ] Pages encore en 404 : activités, régions, recherche, agenda, pages du pied de page, autres langues (liste dans `nitro.prerender.ignore`)
 - [ ] Relier les résultats aux réponses du questionnaire
 - [ ] Mesurer les deux pages avec EcoIndex, avant et après les polices

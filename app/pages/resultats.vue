@@ -1,10 +1,8 @@
 <!--
   Résultats (« Organiser mon séjour ») — maquette Figma « Parcours — 09b », vue liste.
-  Pour l'instant toute la page est écrite ici. Elle est découpée en blocs qui portent
-  le nom des composants Figma, pour pouvoir les sortir plus tard dans app/components/ :
-  - .activity-row → ActivityListRow (une ligne de la liste d'activités)
-  - .hotel-row    → HotelRow (une ligne de la section « Où dormir »)
-  Chaque bloc a son HTML et son CSS regroupés : il suffira de les couper-coller.
+  - Les lignes d'activité sont le composant ActivityListRow (aussi utilisé sur la page activité).
+  - .hotel-row → HotelRow (une ligne de la section « Où dormir ») : écrit ici pour l'instant,
+    avec son HTML et son CSS regroupés, pour pouvoir le sortir en composant plus tard.
 -->
 <script setup>
 import { resultActivities, resultHotels } from '~/data/resultats'
@@ -58,43 +56,13 @@ const showHotels = computed(() => {
               <span class="view-bar__off">Carte</span>
               <span class="view-bar__off">Programme</span>
             </p>
-            <p class="view-bar__note t-caption">Aucune image au chargement, vignette au survol</p>
+            <p class="view-bar__note t-caption">Liste sans image</p>
           </div>
 
           <h2 class="visually-hidden">Liste des activités</h2>
 
-          <!-- ActivityListRow : une ligne par activité -->
-          <ul class="activity-list">
-            <li v-for="activity in resultActivities" :key="activity.slug" class="activity-row">
-              <div class="activity-row__main">
-                <!--
-                  Vignette : cachée (display: none) et loading="lazy", donc le navigateur
-                  ne la télécharge pas au chargement de la page. Elle n'est téléchargée
-                  que si on survole la ligne (ou si on y arrive au clavier).
-                -->
-                <NuxtImg
-                  v-if="activity.image"
-                  class="activity-row__thumb"
-                  :src="activity.image"
-                  width="120"
-                  height="80"
-                  sizes="390:120px"
-                  format="webp"
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                />
-                <h3 class="activity-row__title t-h3">
-                  <NuxtLink :to="`/activites/${activity.slug}`" class="activity-row__link">{{ activity.title }}</NuxtLink>
-                </h3>
-              </div>
-              <p class="activity-row__place t-body-small">{{ activity.place }}</p>
-              <p class="activity-row__facts t-caption">
-                <span v-for="fact in activity.facts" :key="fact">{{ fact }}</span>
-              </p>
-              <!-- « Voir » est décoratif : le vrai lien est le titre, qui couvre toute la ligne. -->
-              <span class="activity-row__more t-label-button" aria-hidden="true">Voir</span>
-            </li>
+          <ul>
+            <ActivityListRow v-for="activity in resultActivities" :key="activity.slug" v-bind="activity" />
           </ul>
 
           <TextLink to="/activites" class="resultats__all">Voir tout</TextLink>
@@ -182,72 +150,6 @@ const showHotels = computed(() => {
   color: var(--color-text-meta);
 }
 
-/* --- ActivityListRow --- */
-.activity-row {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 220px 150px 48px;
-  align-items: center;
-  gap: var(--spacing-lg);
-  padding-block: var(--spacing-lg);
-  border-top: 1px solid var(--color-border-rule);
-}
-
-.activity-row__main {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-lg);
-}
-
-.activity-row__thumb {
-  display: none;
-  flex: none;
-  width: 120px;
-  height: 80px;
-  object-fit: cover;
-}
-
-.activity-row__link {
-  text-decoration: none;
-}
-
-/* Étend la zone cliquable du lien à toute la ligne. */
-.activity-row__link::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-}
-
-.activity-row__place {
-  color: var(--color-text-meta);
-}
-
-.activity-row__facts span {
-  display: block;
-}
-
-.activity-row__more {
-  text-align: right;
-}
-
-/* Survol ou clavier : la vignette apparaît, les deux filets de la ligne passent en noir
-   (le filet du bas est le filet du haut de la ligne suivante). */
-.activity-row:hover .activity-row__thumb,
-.activity-row:focus-within .activity-row__thumb {
-  display: block;
-}
-
-.activity-row:hover,
-.activity-row:focus-within,
-.activity-row:hover + .activity-row,
-.activity-row:focus-within + .activity-row {
-  border-top-color: var(--color-text-primary);
-}
-
-.activity-row:hover .activity-row__more {
-  text-decoration: underline;
-}
-
 /* --- Où dormir / HotelRow --- */
 .hotels-title {
   margin-bottom: var(--spacing-lg);
@@ -287,24 +189,6 @@ const showHotels = computed(() => {
 
 /* Tablette et mobile : le titre prend toute la largeur, les infos passent dessous. */
 @media (max-width: 800px) {
-  .activity-row {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: var(--spacing-2xs) var(--spacing-md);
-    padding-block: var(--spacing-md);
-  }
-
-  .activity-row__main {
-    grid-column: 1 / -1;
-  }
-
-  .activity-row__title {
-    font-size: 26px;
-  }
-
-  .activity-row__more {
-    display: none;
-  }
-
   .hotel-row {
     grid-template-columns: minmax(0, 1fr) auto;
   }

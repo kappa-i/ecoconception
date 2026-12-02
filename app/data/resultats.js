@@ -1,7 +1,6 @@
 // Contenu de la page résultats (« Organiser mon séjour »).
 // ⚠️ Données fictives reprises de la maquette Figma : à remplacer par les vraies données,
 // filtrées selon les réponses du questionnaire.
-// Une activité sans `image` n'a pas de vignette au survol.
 
 export const resultActivities = [
   {
@@ -9,21 +8,18 @@ export const resultActivities = [
     title: 'Glacier de Morteratsch',
     place: 'Grisons · Engadine',
     facts: ['2 h · 7 km', 'Gratuit'],
-    image: '/images/morteratsch.jpg'
   },
   {
     slug: 'sentier-eiger',
     title: 'Sentier de l’Eiger',
     place: 'Berne · Oberland bernois',
-    facts: ['2 h 30 · 6 km', 'Dès 64 CHF'],
-    image: '/images/eiger-sentier.jpg'
+    facts: ['2 h 30 · 6 km', 'Dès 64 CHF'],  
   },
   {
     slug: 'balade-weggis',
     title: 'Balade autour de Weggis',
     place: 'Lucerne · Lac des Quatre-Cantons',
     facts: ['1 h 30 · 5 km', 'Gratuit'],
-    image: '/images/weggis.jpg'
   },
   {
     slug: 'diavolezza',
